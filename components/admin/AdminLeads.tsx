@@ -12,14 +12,41 @@ import {
   Cpu,
   Globe,
   Tag,
+  FileText,
 } from "lucide-react";
 import type { Lead } from "@/lib/db-leads";
 import { statusLabel } from "@/lib/lead-status";
+import { BriefingMarkdown } from "./BriefingMarkdown";
 
 /** Rótulos das chaves de `respostas`; chave sem rótulo aparece crua. */
 const RESPOSTA_LABEL: Record<string, string> = {
   melhoria: "O que gostaria que fosse diferente",
 };
+
+/** Ordem dos campos dos leads de prospecção (o jsonb do Postgres não guarda a ordem). Chave fora da lista vai para o fim. */
+const ORDEM_PROSPECCAO = [
+  "Negócio", "Nicho", "Cidade", "Bairro", "O que vi",
+  "Necessidade (0-5)", "Pagar (0-3)", "Contato (0-2)", "Nota (0-10)", "Pacote sugerido",
+  "Canal recomendado", "Antes de entrar em contato", "Mensagem de abertura",
+  "Instagram", "E-mail", "Canais e fontes", "Última avaliação no Google",
+  "Conselho / regra de publicidade", "Pendências", "Como capturei", "Rodada", "Briefing (arquivo)",
+];
+const ordem = (k: string) => {
+  const i = ORDEM_PROSPECCAO.indexOf(k);
+  return i < 0 ? ORDEM_PROSPECCAO.length : i;
+};
+
+function baixar(nome: string, texto: string) {
+  const url = URL.createObjectURL(new Blob([texto], { type: "text/markdown;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `briefing-${nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // revogar na hora pode cancelar o download antes de o navegador ler o arquivo
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const PAGE_SIZE = 25;
 
@@ -421,9 +448,10 @@ export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }
 
   const m = (lead.metadata ?? {}) as Record<string, string>;
   const utms = Object.entries(lead.utms ?? {});
-  const respostas = Object.entries(lead.respostas ?? {}).filter(
-    ([, v]) => String(v ?? "").trim() !== "",
-  );
+  const briefing = String((lead.respostas ?? {})["Briefing"] ?? "").trim();
+  const respostas = Object.entries(lead.respostas ?? {})
+    .filter(([k, v]) => k !== "Briefing" && String(v ?? "").trim() !== "")
+    .sort(([a], [b]) => ordem(a) - ordem(b));
   const wa = String(lead.whatsapp ?? "").replace(/\D/g, "");
 
   return (
@@ -485,6 +513,25 @@ export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }
             ))}
           </ul>
         </Section>
+        {briefing && (
+          <Section icon={<FileText size={14} />} title="Briefing">
+            <details className="group">
+              <summary className="cursor-pointer text-[var(--sinal)] hover:underline">
+                Abrir briefing completo
+              </summary>
+              <div className="mt-2 rounded-[10px] bg-[var(--surface-3)] p-3">
+                <BriefingMarkdown text={briefing} />
+              </div>
+            </details>
+            <button
+              type="button"
+              onClick={() => baixar(lead.nome ?? "lead", briefing)}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--line-2)] px-2.5 py-1 text-[0.78rem] text-[var(--ink)] hover:bg-[var(--surface-3)]"
+            >
+              <Download size={13} /> Baixar briefing (.md)
+            </button>
+          </Section>
+        )}
         {respostas.map(([k, v]) => (
           <Section key={k} title={RESPOSTA_LABEL[k] ?? k}>
             <p className="whitespace-pre-wrap text-[var(--ink)]">
