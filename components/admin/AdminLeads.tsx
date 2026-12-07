@@ -17,6 +17,7 @@ import {
 import type { Lead } from "@/lib/db-leads";
 import { statusLabel } from "@/lib/lead-status";
 import { BriefingMarkdown } from "./BriefingMarkdown";
+import { NovoLead } from "./NovoLead";
 
 /** Rótulos das chaves de `respostas`; chave sem rótulo aparece crua. */
 const RESPOSTA_LABEL: Record<string, string> = {
@@ -85,7 +86,8 @@ export const fmtPhone = (d: string) => {
 
 type SortKey = "created_at" | "form_slug" | "nome" | "empresa";
 
-export function AdminLeads({ leads }: { leads: Lead[] }) {
+export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
+  const [leads, setLeads] = useState(initial);
   const [q, setQ] = useState("");
   const [origem, setOrigem] = useState("");
   const [utmS, setUtmS] = useState("");
@@ -300,6 +302,7 @@ export function AdminLeads({ leads }: { leads: Lead[] }) {
         >
           <Download size={14} /> CSV
         </button>
+        <NovoLead onCreated={(l) => setLeads((ls) => [l, ...ls])} />
       </div>
 
       {/* tabela */}

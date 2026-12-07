@@ -4,6 +4,61 @@ import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/require-admin";
 import { isLeadStatus } from "@/lib/lead-status";
+import type { Lead } from "@/lib/db-leads";
+
+export interface NovoLead {
+  nome: string;
+  empresa: string;
+  whatsapp: string;
+  email: string;
+  nicho: string;
+  cidade: string;
+  observacoes: string;
+  status: string;
+}
+
+/** Lead criado à mão no painel (form_slug "manual"). */
+export async function createLead(
+  input: NovoLead,
+): Promise<{ lead?: Lead; error?: string }> {
+  await requireAdmin();
+  const t = (s: unknown, max = 200) => String(s ?? "").trim().slice(0, max);
+  const nome = t(input.nome);
+  if (!nome) return { error: "Informe o nome." };
+  if (!isLeadStatus(input.status)) return { error: "Etapa inválida." };
+  const email = t(input.email).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { error: "E-mail inválido." };
+  // Mesma convenção da prospecção: só dígitos; "+" na frente = número internacional.
+  const zap = t(input.whatsapp, 40);
+  const digits = zap.replace(/\D/g, "");
+  const whatsapp = digits ? (zap.startsWith("+") ? "+" : "") + digits : "";
+
+  const respostas: Record<string, string> = {};
+  if (t(input.nicho)) respostas["Nicho"] = t(input.nicho);
+  if (t(input.cidade)) respostas["Cidade"] = t(input.cidade);
+  if (t(input.observacoes, 5000)) respostas["Observações"] = t(input.observacoes, 5000);
+
+  const { data, error } = await supabaseAdmin
+    .from("accyon_leads")
+    .insert({
+      form_slug: "manual",
+      nome,
+      email,
+      whatsapp,
+      empresa: t(input.empresa),
+      respostas,
+      status: input.status,
+    })
+    .select("*")
+    .single();
+  if (error) {
+    console.error("[admin] createLead:", error.message);
+    return { error: "Não foi possível criar o lead." };
+  }
+  revalidatePath("/admin", "layout");
+  return { lead: data as Lead };
+}
 
 export async function updateLeadStatus(
   id: string,

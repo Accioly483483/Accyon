@@ -6,6 +6,7 @@ import type { Lead } from "@/lib/db-leads";
 import { LEAD_STATUSES, statusOf, type LeadStatus } from "@/lib/lead-status";
 import { updateLeadStatus } from "@/app/(admin)/admin/actions";
 import { TechModal, fmtPhone } from "./AdminLeads";
+import { NovoLead } from "./NovoLead";
 
 // Nicho e cidade vêm das respostas da prospecção; "Nutrição (esportiva, ...)" vira "Nutrição".
 const campo = (l: Lead, k: string) =>
@@ -102,6 +103,9 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
         <span className="text-[0.75rem] text-[var(--ink-3)]">
           {visiveis.length} de {leads.length}
         </span>
+        <div className="ml-auto">
+          <NovoLead onCreated={(l) => setLeads((ls) => [l, ...ls])} />
+        </div>
       </div>
 
       <div className="flex gap-3 overflow-x-auto pb-3">
