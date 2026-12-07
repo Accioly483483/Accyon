@@ -1,13 +1,36 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { Search } from "lucide-react";
 import type { Lead } from "@/lib/db-leads";
 import { LEAD_STATUSES, statusOf, type LeadStatus } from "@/lib/lead-status";
 import { updateLeadStatus } from "@/app/(admin)/admin/actions";
 import { TechModal, fmtPhone } from "./AdminLeads";
 
+// Nicho e cidade vêm das respostas da prospecção; "Nutrição (esportiva, ...)" vira "Nutrição".
+const campo = (l: Lead, k: string) =>
+  String((l.respostas ?? {})[k] ?? "").replace(/\s*\(.*$/, "").trim();
+const opcoes = (ls: Lead[], k: string) =>
+  [...new Set(ls.map((l) => campo(l, k)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const semAcento = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const input =
+  "rounded-[8px] border border-[var(--line-2)] bg-[var(--surface)] px-3 py-2 text-[0.82rem] text-[var(--ink)] outline-none focus:border-[var(--sinal)]";
+
 export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
   const [leads, setLeads] = useState(initial);
+  const [q, setQ] = useState("");
+  const [nicho, setNicho] = useState("");
+  const [cidade, setCidade] = useState("");
+  const nichos = useMemo(() => opcoes(leads, "Nicho"), [leads]);
+  const cidades = useMemo(() => opcoes(leads, "Cidade"), [leads]);
+  const termo = semAcento(q.trim());
+  const visiveis = leads.filter(
+    (l) =>
+      (!termo || semAcento(`${l.nome} ${l.empresa ?? ""}`).includes(termo)) &&
+      (!nicho || campo(l, "Nicho") === nicho) &&
+      (!cidade || campo(l, "Cidade") === cidade),
+  );
   const [detail, setDetail] = useState<Lead | null>(null);
   const [over, setOver] = useState<LeadStatus | null>(null);
   const [error, setError] = useState("");
@@ -38,9 +61,52 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
         </p>
       )}
 
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-3)]"
+          />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por nome"
+            aria-label="Buscar por nome"
+            className={`${input} w-56 pl-8`}
+          />
+        </div>
+        <select value={nicho} onChange={(e) => setNicho(e.target.value)} aria-label="Filtrar por nicho" className={input}>
+          <option value="">Todos os nichos</option>
+          {nichos.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+        <select value={cidade} onChange={(e) => setCidade(e.target.value)} aria-label="Filtrar por cidade" className={input}>
+          <option value="">Todas as cidades</option>
+          {cidades.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+        {(q || nicho || cidade) && (
+          <button
+            onClick={() => {
+              setQ("");
+              setNicho("");
+              setCidade("");
+            }}
+            className="rounded-[8px] px-2.5 py-2 text-[0.78rem] text-[var(--ink-2)] hover:text-[var(--ink)]"
+          >
+            Limpar
+          </button>
+        )}
+        <span className="text-[0.75rem] text-[var(--ink-3)]">
+          {visiveis.length} de {leads.length}
+        </span>
+      </div>
+
       <div className="flex gap-3 overflow-x-auto pb-3">
         {LEAD_STATUSES.map((col) => {
-          const cards = leads.filter((l) => statusOf(l.status) === col.value);
+          const cards = visiveis.filter((l) => statusOf(l.status) === col.value);
           return (
             <section
               key={col.value}
@@ -55,7 +121,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
                 setOver(null);
                 move(e.dataTransfer.getData("text/plain"), col.value);
               }}
-              className={`flex max-h-[calc(100dvh-14rem)] w-64 shrink-0 flex-col rounded-[12px] border bg-[var(--surface)] transition-colors ${
+              className={`flex max-h-[calc(100dvh-17rem)] w-64 shrink-0 flex-col rounded-[12px] border bg-[var(--surface)] transition-colors ${
                 over === col.value
                   ? "border-[var(--sinal)]"
                   : "border-[var(--line)]"
