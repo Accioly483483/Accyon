@@ -55,7 +55,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
                 setOver(null);
                 move(e.dataTransfer.getData("text/plain"), col.value);
               }}
-              className={`flex w-64 shrink-0 flex-col rounded-[12px] border bg-[var(--surface)] transition-colors ${
+              className={`flex max-h-[calc(100dvh-14rem)] w-64 shrink-0 flex-col rounded-[12px] border bg-[var(--surface)] transition-colors ${
                 over === col.value
                   ? "border-[var(--sinal)]"
                   : "border-[var(--line)]"
@@ -70,7 +70,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
                 </span>
               </header>
 
-              <div className="flex min-h-24 flex-col gap-2 p-2">
+              <div className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
                 {cards.map((l) => (
                   <article
                     key={l.id}
