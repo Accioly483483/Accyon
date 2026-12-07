@@ -64,8 +64,20 @@ const fmtDateTime = (iso: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+// Número salvo com "+" é internacional (ex.: "+19549524543"); sem "+" é brasileiro (DDD + número).
+const isIntl = (d: string) => String(d ?? "").trim().startsWith("+");
+
+export const waHref = (d: string) => {
+  const n = String(d ?? "").replace(/\D/g, "");
+  return `https://wa.me/${isIntl(d) || n.length > 11 ? n : "55" + n}`;
+};
+
 export const fmtPhone = (d: string) => {
   const n = String(d ?? "").replace(/\D/g, "");
+  if (isIntl(d)) {
+    if (n.length === 11 && n[0] === "1") return `+1 ${n.slice(1, 4)}-${n.slice(4, 7)}-${n.slice(7)}`;
+    return `+${n}`;
+  }
   if (n.length === 11) return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
   if (n.length === 10) return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
   return d;
@@ -452,7 +464,6 @@ export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }
   const respostas = Object.entries(lead.respostas ?? {})
     .filter(([k, v]) => k !== "Briefing" && String(v ?? "").trim() !== "")
     .sort(([a], [b]) => ordem(a) - ordem(b));
-  const wa = String(lead.whatsapp ?? "").replace(/\D/g, "");
 
   return (
     <div
@@ -489,7 +500,7 @@ export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }
           <Field label="Nome">{lead.nome}</Field>
           <Field label="WhatsApp">
             <a
-              href={`https://wa.me/${wa.length <= 11 ? "55" + wa : wa}`}
+              href={waHref(lead.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[var(--sinal)] hover:underline"
