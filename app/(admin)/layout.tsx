@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { AdminProviders } from "@/components/admin/Providers";
 import "./admin.css";
 
-const admin = Hanken_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Hanken Grotesk variável (subset latin, Google Fonts v12) hospedada no projeto:
+// o build no Vercel falhava ao baixar do Google (next/font/google, 2026-12-10).
+const admin = localFont({
+  src: "./fonts/hanken-grotesk-latin.woff2",
+  weight: "400 700",
   variable: "--font-admin",
   display: "optional",
 });
