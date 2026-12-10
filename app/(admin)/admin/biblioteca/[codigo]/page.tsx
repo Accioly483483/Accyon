@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
-import { getPadrao } from "@/lib/db-biblioteca";
+import { getPadrao, rotuloSite, siteDe } from "@/lib/db-biblioteca";
 import { BriefingMarkdown } from "@/components/admin/BriefingMarkdown";
 import { DemoFrame } from "@/components/admin/DemoFrame";
 
@@ -13,6 +13,7 @@ export default async function PadraoPage({ params }: { params: Promise<{ codigo:
   const { padrao, error } = await getPadrao(decodeURIComponent(codigo));
   if (error) throw new Error(error.message);
   if (!padrao) notFound();
+  const origem = rotuloSite(siteDe(padrao.paginas[0]));
 
   return (
     <article className="max-w-[860px]">
@@ -20,9 +21,11 @@ export default async function PadraoPage({ params }: { params: Promise<{ codigo:
         ← Biblioteca
       </Link>
       <p className="mt-4 font-mono text-[0.78rem] text-[var(--ink-2)]">
-        {padrao.codigo} · {padrao.categoria}
+        {padrao.codigo} · {padrao.categoria} · {origem}
       </p>
-      <h1 className="mt-1 text-[1.4rem] font-bold tracking-[-0.01em] text-[var(--ink)]">{padrao.nome}</h1>
+      <h1 className="mt-1 text-[1.4rem] font-bold tracking-[-0.01em] text-[var(--ink)]">
+        {origem} · {padrao.nome}
+      </h1>
       {padrao.demo && <DemoFrame html={padrao.demo} titulo={padrao.nome} />}
       <div className="mt-6">
         <BriefingMarkdown text={padrao.conteudo} size="lg" />
