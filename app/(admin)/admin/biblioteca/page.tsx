@@ -12,7 +12,7 @@ export default async function BibliotecaPage({
 }) {
   await requireAdmin();
   const { cat } = await searchParams;
-  const { padroes, error } = await listPadroes();
+  const { padroes, comDemo, error } = await listPadroes();
   const categorias = [...new Set(padroes.map((p) => p.categoria))].sort();
   const rows = cat ? padroes.filter((p) => p.categoria === cat) : padroes;
 
@@ -75,6 +75,11 @@ export default async function BibliotecaPage({
                       <Link href={`/admin/biblioteca/${encodeURIComponent(p.codigo)}`} className="hover:underline">
                         {p.nome}
                       </Link>
+                      {comDemo.has(p.codigo) && (
+                        <span className="ml-2 rounded-full border border-[var(--line-2)] px-2 py-0.5 font-mono text-[0.68rem] text-[var(--ink-2)]">
+                          ▶ demo
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-2.5 text-[var(--ink-2)]">{p.categoria}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-[var(--ink-2)]">

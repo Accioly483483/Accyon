@@ -8,7 +8,9 @@
 //
 // Uso: node --env-file=.env.local scripts/biblioteca-upsert.mjs caminho/arquivo.md [--dry]
 // Cumulativo: código existente tem o conteúdo substituído e as URLs somadas às antigas (nunca removidas).
-import { readFileSync } from "node:fs";
+// Demo: se existir demos/<CODIGO>.html ao lado do .md, vai para a coluna demo (o arquivo é a fonte; sem arquivo = null).
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
 const [file, flag] = process.argv.slice(2);
@@ -34,8 +36,12 @@ export function parse(md) {
   });
 }
 
-const entradas = parse(readFileSync(file, "utf8"));
-console.log(`${entradas.length} entradas:`, entradas.map((e) => `${e.codigo} (${e.categoria}, ${e.tickets.join("/") || "-"}, ${e.paginas.length} pág.)`).join("; "));
+const demoDir = join(dirname(file), "demos");
+const entradas = parse(readFileSync(file, "utf8")).map((e) => {
+  const f = join(demoDir, `${e.codigo}.html`);
+  return { ...e, demo: existsSync(f) ? readFileSync(f, "utf8") : null };
+});
+console.log(`${entradas.length} entradas:`, entradas.map((e) => `${e.codigo} (${e.categoria}, ${e.tickets.join("/") || "-"}, ${e.paginas.length} pág.${e.demo ? ", demo" : ""})`).join("; "));
 if (dry) process.exit(0);
 
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
