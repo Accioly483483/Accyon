@@ -18,7 +18,8 @@ npm run dev
 
 Repertório de padrões de páginas de referência (hero, motion, oferta, copy...), um registro por código (`HERO-001`, `MOTION-003`...).
 
-- Tabela `accyon_biblioteca` (migration `0002`), lida só pelo servidor com a service role.
+- Tabela `accyon_biblioteca` (migration `0002`; coluna `demo` na `0003`), lida só pelo servidor com a service role.
+- Demos ao vivo: o upsert lê `demos/<CODIGO>.html` ao lado do `.md` e grava na coluna `demo`. A entrada mostra o demo em iframe isolado (`components/admin/DemoFrame.tsx`, sandbox `allow-scripts` sem same-origin): Desktop = tela virtual 1280x720 em escala, Celular = 390x640, ↻ Reiniciar. O índice marca "▶ demo".
 - Fonte: um `.md` por análise em `../../Biblioteca de Paginas/` (formato e processo no README daquela pasta).
 - Gravar: `node --env-file=.env.local scripts/biblioteca-upsert.mjs "<arquivo.md>" --dry` (confere) e sem `--dry` (grava). Cumulativo: código existente tem o conteúdo trocado e as URLs somadas.
 - Renderização: `components/admin/BriefingMarkdown.tsx` (subconjunto de markdown, sem HTML cru).

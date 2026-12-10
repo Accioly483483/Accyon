@@ -43,6 +43,7 @@ O Supabase é **compartilhado** com outro app. Tabelas da Accyon têm prefixo `a
 Migrações (rodar no SQL Editor, uma vez cada):
 - `supabase/migrations/0001_accyon_leads.sql` — já feito.
 - `supabase/migrations/0002_accyon_biblioteca.sql` — já feito (2026-12-10).
+- `supabase/migrations/0003_accyon_biblioteca_demo.sql` — já feito (2026-12-10).
 Nunca tocar em `leads`, `agenda_blocos`, `respondentes`.
 
 ## Admin
