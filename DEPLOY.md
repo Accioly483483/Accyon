@@ -18,7 +18,15 @@ Copiar de `.env.local`. Marcar para **Production, Preview e Development**.
 Sem `NEXT_PUBLIC_SUPABASE_*` / `SUPABASE_SERVICE_ROLE_KEY` o build quebra.
 Sem `ADMIN_EMAILS` o `/admin` bloqueia todo mundo.
 
-## Passos
+## Como publica hoje (2026-12-10)
+
+- Um único projeto Vercel, **accyon**, serve o site (`www.accyon.com.br`) e o painel (`app-nine-ivory-52.vercel.app/admin`, alias do mesmo deploy). O projeto `app` não existe mais, apesar de `.vercel/project.json` ainda citar esse nome.
+- `git push` no `main` publica em produção automaticamente. Push só com ordem expressa.
+- Antes do push: `git log origin/main..HEAD` (listar tudo que vai junto) e `npm run build` local. Se o build local acusar `PageNotFoundError: /_document`, apagar `.next` e rodar de novo.
+- Depois: `vercel ls` (deploy com erro não substitui produção) e abrir site e painel.
+- Fontes: o painel não usa mais `next/font/google` (a Hanken Grotesk quebrou o build no Vercel em 2026-12-10). Se outra fonte do Google falhar igual, hospedar o `.woff2` no projeto com `next/font/local`.
+
+## Passos (configuração inicial)
 
 1. `vercel link` (uma vez) — vincula a pasta ao projeto Vercel.
 2. Definir as variáveis acima (dashboard ou `vercel env add NOME preview production`).
@@ -32,7 +40,9 @@ Sem `ADMIN_EMAILS` o `/admin` bloqueia todo mundo.
 ## Banco
 
 O Supabase é **compartilhado** com outro app. Tabelas da Accyon têm prefixo `accyon_`.
-Migração: `supabase/migrations/0001_accyon_leads.sql` (rodar no SQL Editor, uma vez — já feito).
+Migrações (rodar no SQL Editor, uma vez cada):
+- `supabase/migrations/0001_accyon_leads.sql` — já feito.
+- `supabase/migrations/0002_accyon_biblioteca.sql` — já feito (2026-12-10).
 Nunca tocar em `leads`, `agenda_blocos`, `respondentes`.
 
 ## Admin

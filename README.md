@@ -4,7 +4,7 @@ Site institucional/comercial (landing pages) + painel admin de leads.
 
 - **Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS v3 · Supabase · Vercel
 - **LPs:** identidade do Accyon Brand Book (dark, Space Grotesk + IBM Plex Mono, Azul de Sinal). Multi-step forms.
-- **Painel admin (`/login`, `/admin`):** design system v4 (dual-mode dark/light, OKLCH), gestão das leads capturadas nas LPs.
+- **Painel admin (`/login`, `/admin`):** design system v4 (dual-mode dark/light, OKLCH). Abas: Leads, Kanban e Biblioteca. Fonte do painel (Hanken Grotesk) hospedada em `app/(admin)/fonts` via `next/font/local`.
 
 ## Rodar local
 
@@ -13,6 +13,15 @@ npm install
 cp .env.example .env.local   # e preencher as chaves do Supabase
 npm run dev
 ```
+
+## Biblioteca de padrões (`/admin/biblioteca`)
+
+Repertório de padrões de páginas de referência (hero, motion, oferta, copy...), um registro por código (`HERO-001`, `MOTION-003`...).
+
+- Tabela `accyon_biblioteca` (migration `0002`), lida só pelo servidor com a service role.
+- Fonte: um `.md` por análise em `../../Biblioteca de Paginas/` (formato e processo no README daquela pasta).
+- Gravar: `node --env-file=.env.local scripts/biblioteca-upsert.mjs "<arquivo.md>" --dry` (confere) e sem `--dry` (grava). Cumulativo: código existente tem o conteúdo trocado e as URLs somadas.
+- Renderização: `components/admin/BriefingMarkdown.tsx` (subconjunto de markdown, sem HTML cru).
 
 ## Documentação de referência
 
@@ -35,7 +44,7 @@ Regras de design, copy e formulários ficam em `../Estruturação/` (fora deste 
 5. Contato + institucionais (glossário, privacidade) — **feito**
 6. Camada SEO/GEO (JSON-LD, robots, sitemap, llms.txt) — **feito**
 7. Performance (PageSpeed/GTmetrix)
-8. Painel admin
+8. Painel admin — **feito** (Leads, Kanban, Biblioteca)
 9. Entrega
 
 Sem blog: escopo removido pelo usuário na Fase 6.
