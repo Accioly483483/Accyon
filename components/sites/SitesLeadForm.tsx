@@ -12,11 +12,11 @@ const FORM_SLUG = "lp-sites";
 const WHATSAPP = "5521979700821";
 
 export const PACOTES_MSG = {
-  site: { rotulo: "Site", msg: "Oi, Accioly. Quero fechar o pacote Site" },
-  painel: { rotulo: "Site + Painel", msg: "Oi, Accioly. Quero fechar o pacote Site + Painel" },
+  site: { rotulo: "Site", msg: "Oi, Matheus. Quero fechar o pacote Site" },
+  painel: { rotulo: "Site + Painel", msg: "Oi, Matheus. Quero fechar o pacote Site + Painel" },
   ensaio: {
     rotulo: "Site + Painel + Ensaio Fotográfico",
-    msg: "Oi, Accioly. Quero fechar o pacote Site + Painel + Geração de Ensaio Fotográfico",
+    msg: "Oi, Matheus. Quero fechar o pacote Site + Painel + Geração de Ensaio Fotográfico",
   },
 } as const;
 type Pacote = keyof typeof PACOTES_MSG;

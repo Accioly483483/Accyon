@@ -103,7 +103,7 @@ export default function SitesPage() {
                 Quero conversar sobre meu site
               </button>
               <p className="mt-3 text-legenda text-ink-2">
-                São 4 campos rápidos. Depois, a conversa continua comigo no WhatsApp.
+                Leva menos de 20 segundos. Depois, a conversa continua comigo no WhatsApp.
               </p>
             </div>
           </div>
@@ -204,7 +204,7 @@ export default function SitesPage() {
       </Section>
 
       {/* Porque ter um site */}
-      <Section surface title="Porque ter um site é importante">
+      <Section surface title="Por que ter um site é importante">
         <ul className="grid gap-px border border-line bg-line md:grid-cols-2">
           {PORQUE.map((it, i) => (
             <Reveal as="li" key={it} delay={(i % 2) * 80} className="flex items-center gap-4 bg-surface p-6 text-corpo text-ink md:last:odd:col-span-2">

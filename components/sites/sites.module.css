@@ -325,7 +325,8 @@
 /* ---------- MOTION-040: ondas senoidais atrás de uma frase curta ---------- */
 .cena { position: relative; height: 70vh; overflow: hidden; }
 .cena canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
-.cena h2 { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; z-index: 1; white-space: nowrap;
-  font: 300 88px/105.6px var(--font-display), sans-serif; letter-spacing: 16px; color: #f0f2f7; }
-@media (max-width: 960px) { .cena h2 { font-size: 40px; line-height: 1.2; letter-spacing: 4px; white-space: normal; width: 90%; text-align: center; } }
+.cena h2 { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; z-index: 1;
+  width: min(90%, 1200px); text-align: center; text-wrap: balance;
+  font: 300 clamp(30px, 5.4vw, 80px)/1.15 var(--font-display), sans-serif; letter-spacing: 0.06em; color: #f0f2f7; }
+/* frase longa: 2 linhas equilibradas que cabem na largura (o demo usava 1 linha de 88px para frase curta) */
 @media (prefers-reduced-motion: reduce) { .check { animation: none; opacity: 1; transform: none; } }
