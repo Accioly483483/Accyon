@@ -127,7 +127,7 @@ export default function SitesPage() {
       </div>
 
       {/* Vídeo do Matheus explicando os pacotes; botão aparece no fim, como ele pede no vídeo */}
-      <Section>
+      <Section className="!pb-0">
         {/* título centralizado com o vídeo vertical (o Section alinha à esquerda) */}
         <div className="mx-auto mb-8 max-w-measure text-center md:mb-10">
           <h2 className="text-titulo font-medium text-ink">Os 3 pacotes, em 1 minuto</h2>

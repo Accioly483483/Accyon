@@ -6,7 +6,8 @@ import { track, trackLead } from "@/lib/tracking";
 import m from "./sites.module.css";
 
 /* Formulário da LP de sites, dentro do pop-up "form". Grava em accyon_leads
-   (form_slug "lp-sites") e redireciona ao WhatsApp com a mensagem do pacote. */
+   (form_slug "lp-sites") e leva ao WhatsApp com a mensagem do pacote: no celular redireciona;
+   no computador mostra um QR code (public/sites/qr/<pacote>.png, mesma mensagem) para abrir no celular. */
 
 const FORM_SLUG = "lp-sites";
 const WHATSAPP = "5521979700821";
@@ -43,6 +44,7 @@ export function SitesLeadForm() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [waUrl, setWaUrl] = useState("");
+  const [qr, setQr] = useState<Pacote | "">(""); // computador: obrigado com QR em vez de redirecionar
 
   // Quem abriu o pop-up define o pacote: cartão (data-pacote) já marca; botão genérico deixa escolher.
   useEffect(() => {
@@ -94,13 +96,35 @@ export function SitesLeadForm() {
       trackLead({ eventId: json._eventId, formSlug: FORM_SLUG });
       const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(PACOTES_MSG[pacote].msg)}`;
       setWaUrl(url);
-      window.location.href = url;
+      if (matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) setQr(pacote);
+      else window.location.href = url;
     } catch (err) {
       track("form_error", { formSlug: FORM_SLUG });
       setErro(err instanceof Error ? err.message : "Ocorreu um erro. Tente novamente.");
     } finally {
       setEnviando(false);
     }
+  }
+
+  if (waUrl && qr) {
+    return (
+      <div role="status" className="space-y-4 text-center">
+        <p className="text-corpo text-ink">Recebi, {nome.trim().split(/\s+/)[0]}. Obrigado!</p>
+        <p className="text-legenda text-ink-2">
+          Aponte a câmera do celular para o QR code: a conversa abre no meu WhatsApp com o pacote{" "}
+          <span className="text-ink">{PACOTES_MSG[qr].rotulo}</span> já escrito.
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/sites/qr/${qr}.png`} alt="QR code para abrir a conversa no WhatsApp" width={240} height={240} className="mx-auto block h-60 w-60 rounded-xl bg-white p-2" />
+        <p className="text-legenda text-ink-2">
+          Prefere pelo computador?{" "}
+          <a href={waUrl} target="_blank" rel="noopener" className="text-sinal underline underline-offset-4">
+            Abrir o WhatsApp Web
+          </a>
+          .
+        </p>
+      </div>
+    );
   }
 
   if (waUrl) {
