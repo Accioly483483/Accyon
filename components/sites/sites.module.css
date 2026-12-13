@@ -298,8 +298,17 @@
   .trPalco::before, .trPts, .trCap { display: none; }
   .trP { position: relative; left: auto; top: auto; transform: none !important; opacity: 1 !important; flex: none; width: 240px; }
 }
-/* ---------- COMP-017 (exato): lista que se monta item a item, em ciclo ---------- */
-.monta { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #030405; }
+/* ---------- COMP-017 (exato): card k-card, selo k-badge e cena 16:9 com lista que se monta ---------- */
+.pacGrade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 1023px) { .pacGrade { width: 960px; } }
+.kCard { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(145, 173, 196, 0.17); border-radius: 1rem;
+  background: #080a10b8; box-shadow: 0 1.5rem 4rem #0000003d; }
+.kCorpo { padding: 1.6rem 1.35rem 1.4rem; }
+.kCorpo h3 { margin: 1rem 0 0.45rem; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1.25; color: #f2f3f4; }
+.kCorpo p { color: #e2e6eb9e; font-size: 0.86rem; line-height: 1.5; max-width: none; }
+.kBadge { display: inline-flex; align-items: center; min-height: 1.55rem; padding: 0.12rem 0.55rem; border: 1px solid rgba(66, 167, 224, 0.42);
+  border-radius: 0.2rem; color: rgb(66, 167, 224); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.01em; }
+.monta { position: relative; aspect-ratio: 16 / 9; margin-top: auto; overflow: hidden; background: #030405; }
 .montaLista { position: absolute; inset: 12% 9%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
 .check { width: 100%; padding: 0.28rem 0.45rem; border-radius: 0.25rem; background: #ffffff09; color: #f2f3f5;
   font: 600 clamp(0.82rem, 1.1vw, 1rem) / 1.4 var(--font-display), sans-serif;
@@ -313,11 +322,11 @@
 /* ---------- PROVA-010: card do fundador com scanner na foto (gráfico trocado por linha do tempo) ---------- */
 .autor { display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 48px); align-items: center; padding: clamp(24px, 4vw, 48px);
   background: #0e1216; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; }
-.autorFoto { position: relative; flex: 1 1 260px; max-width: 340px; margin: 0 auto; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+.autorFoto { position: relative; flex: 1 1 min(300px, 100%); max-width: 420px; margin: 0 auto; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
   background: #121a22; border: 1px solid rgba(255, 255, 255, 0.07); display: grid; place-items: center; }
-.autorFoto img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+.autorFoto img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
 .autorScan { position: absolute; inset: 0; border-top: 2px solid #0c98de; opacity: 0; pointer-events: none; }
-.autorTexto { flex: 1 1 340px; max-width: 660px; }
+.autorTexto { flex: 1 1 min(340px, 100%); min-width: 0; max-width: 660px; }
 .autorLinha { display: grid; grid-template-columns: 76px 1fr; gap: 10px 12px; align-items: center; margin: 20px 0 6px; padding: 16px 18px;
   background: #0a0e13; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; font: 12px/1.5 ui-monospace, monospace; color: #8a97a6; }
 .autorOk { color: #0c98de; }

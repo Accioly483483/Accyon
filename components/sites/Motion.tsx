@@ -55,8 +55,23 @@ export function HeroCelular() {
 }
 
 /* MOTION-016: 3 cards entram de lados diferentes e convergem, juntos, uma vez. */
-export function Converge({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Converge({ children, className, escala }: { children: React.ReactNode; className?: string; escala?: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  // escala: abaixo de 1024px a grade mantém a largura de computador e é reduzida (zoom) para caber no espaço.
+  useEffect(() => {
+    const g = ref.current;
+    const pai = g?.parentElement;
+    if (!g || !pai || !escala) return;
+    const ajusta = () => {
+      const cs = getComputedStyle(pai);
+      const util = pai.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      g.style.zoom = innerWidth < 1024 ? String(Math.min(1, util / escala)) : "";
+    };
+    ajusta();
+    const ro = new ResizeObserver(ajusta);
+    ro.observe(pai);
+    return () => ro.disconnect();
+  }, [escala]);
   useEffect(() => {
     const g = ref.current;
     if (!g || reduz() || !("IntersectionObserver" in window)) return;

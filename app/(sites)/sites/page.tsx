@@ -148,18 +148,19 @@ export default function SitesPage() {
 
       {/* Pacotes (MOTION-016: cards convergem) + "mais detalhes" em pop-up */}
       <Section className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
-        <Converge className="grid gap-4 lg:grid-cols-3">
+        {/* COMP-017 exato (k-card, k-badge, cena 16:9). No celular, a mesma grade de 3 é reduzida para caber. */}
+        <Converge escala={960} className={m.pacGrade}>
           {PACOTES.map(([n, t, d, chave]) => (
-            <div key={n} className="flex flex-col overflow-hidden border border-line-2 bg-surface p-6">
-              <span className="mono text-eyebrow uppercase text-sinal">{n}</span>
-              <h3 className="mt-3 text-subtitulo text-ink">{t}</h3>
-              <p className="mt-4 text-corpo text-ink-2">{d}</p>
-              <div className="mt-auto pt-6">
-                <button type="button" data-abre="form" data-pacote={chave} data-cta={`pacote-${chave}`} className={`${CTA} w-full`}>
+            <article key={n} className={m.kCard}>
+              <div className={m.kCorpo}>
+                <span className={m.kBadge}>{n.toUpperCase()}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+                <button type="button" data-abre="form" data-pacote={chave} data-cta={`pacote-${chave}`} className={`${CTA} mt-5 w-full`}>
                   Quero este pacote
                 </button>
               </div>
-              <div className={`${m.monta} -mx-6 -mb-6 mt-6`} aria-hidden>
+              <div className={m.monta} aria-hidden>
                 <div className={m.montaLista}>
                   {MONTA[chave].map((it) => (
                     <span key={it} className={m.check}>
@@ -168,7 +169,7 @@ export default function SitesPage() {
                   ))}
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </Converge>
         <div className="mt-8 text-center">
@@ -198,16 +199,16 @@ export default function SitesPage() {
               alt="Matheus, fundador da Accyon"
               width={1024}
               height={1024}
-              sizes="(max-width: 768px) 90vw, 340px"
+              sizes="(max-width: 768px) 90vw, 420px"
             />
           }
         >
           <div className="space-y-4 text-corpo text-ink-2">
             <p>
-              Trabalhei 5 anos como gestor de automações e analista de dados. Comecei a criar sites para levar a qualquer negócio,
-              de qualquer tamanho, a chance de ter a própria vitrine na internet, com páginas que transformam visita em contato.
+              Trabalhei 5 anos como Gestor De Automações e Analista De Dados. Criar sites me permite dar a qualquer negócio, de
+              qualquer tamanho, a chance de ter visto na internet.
             </p>
-            <p>Não entrego página genérica. Cada site é feito com capricho e pensado para o seu público e o seu nicho.</p>
+            <p>Cada site é feito com muito capricho e pensado para o seu público, produto e nicho.</p>
             <p>
               Sou eu quem conversa com você, faz o briefing e acompanha cada etapa. Quando tiver dúvida, você fala direto comigo.
             </p>
