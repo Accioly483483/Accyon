@@ -182,18 +182,32 @@ export function AutorCard({ foto, children }: { foto: React.ReactNode; children:
   useEffect(() => {
     const card = ref.current;
     if (!card || reduz()) return;
+    // A foto nasce escondida e é revelada pela borda de baixo do recorte, junto com a linha.
+    const img = card.querySelector<HTMLElement>(`.${s.autorFoto} img`);
+    if (img) img.style.clipPath = "inset(0 0 100% 0)";
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
+        const tempo = { duration: 1600, easing: "linear" } as const;
         card.querySelector(`.${s.autorScan}`)?.animate(
           [
             { transform: "translateY(0)", opacity: 0.9 },
             { transform: "translateY(100%)", opacity: 0.9, offset: 0.95 },
             { transform: "translateY(100%)", opacity: 0 },
           ],
-          { duration: 1600, easing: "linear" },
+          tempo,
         );
+        img
+          ?.animate(
+            [
+              { clipPath: "inset(0 0 100% 0)" },
+              { clipPath: "inset(0 0 0% 0)", offset: 0.95 },
+              { clipPath: "inset(0 0 0% 0)" },
+            ],
+            tempo,
+          )
+          .finished.then(() => (img.style.clipPath = ""));
       },
       { threshold: 0.2 },
     );

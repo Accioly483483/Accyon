@@ -204,10 +204,12 @@ export default function SitesPage() {
       </Section>
 
       {/* Porque ter um site */}
-      <Section surface title="Por que ter um site é importante">
-        <ul className="grid gap-px border border-line bg-line md:grid-cols-2">
+      {/* MOTION-014 atrás dos itens; células translúcidas deixam os pontos aparecerem */}
+      <Section surface className="relative isolate" title="Por que ter um site é importante">
+        <CampoPontos />
+        <ul className="grid border-l border-t border-line md:grid-cols-2">
           {PORQUE.map((it, i) => (
-            <Reveal as="li" key={it} delay={(i % 2) * 80} className="flex items-center gap-4 bg-surface p-6 text-corpo text-ink md:last:odd:col-span-2">
+            <Reveal as="li" key={it} delay={(i % 2) * 80} className="flex items-center gap-4 border-b border-r border-line bg-[rgba(14,18,22,.55)] p-6 text-corpo text-ink md:last:odd:col-span-2">
               <span aria-hidden className="mono text-eyebrow text-sinal">{String(i + 1).padStart(2, "0")}</span>
               {it}
             </Reveal>
