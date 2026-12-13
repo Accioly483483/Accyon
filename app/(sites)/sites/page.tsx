@@ -29,7 +29,7 @@ const FAIXA_A = ["Entregue em curto prazo", "Preço fixo", "Feito sob medida", "
 const FAIXA_B = ["2 rodadas de ajuste", "Hospedagem inclusa", "Alterações sem cobrança", "Escolha a forma de pagamento"];
 
 /* PROVA-004: só prints reais, com autorização. Sem src, a caixa mostra [PENDENTE]. */
-const PRINTS: Print[] = Array.from({ length: 6 }, () => ({ legenda: "[PENDENTE: nome · cidade · mês]" }));
+const PRINTS: Print[] = Array.from({ length: 6 }, () => ({ nome: "[PENDENTE: nome]", sobre: "[PENDENTE: negócio · cidade]" }));
 
 const INCLUSO = [
   "Site criado do zero, sem modelo pronto",
@@ -222,8 +222,8 @@ export default function SitesPage() {
         </button>
       </Section>
 
-      {/* Depoimentos (PROVA-004): caixas prontas, aguardando prints reais autorizados */}
-      <Section title="Mensagens de quem já tem o site no ar" intro="Toque em uma mensagem para ampliar.">
+      {/* Depoimentos (PROVA-015): esteira pronta, aguardando prints reais autorizados */}
+      <Section className="overflow-x-clip" title="Mensagens de quem já tem o site no ar" intro="Toque em uma mensagem para ampliar.">
         <Depoimentos prints={PRINTS} />
       </Section>
 

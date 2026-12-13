@@ -353,3 +353,8 @@
   from { opacity: 0; transform: scale(0.7); }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* PROVA-015 (LP de sites): trilho com padding-right = gap, então -50% emenda exato */
+@keyframes dp-esteira {
+  to { transform: translateX(-50%); }
+}
