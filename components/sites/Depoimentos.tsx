@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 /* PROVA-015: esteira de depoimentos de ponta a ponta, anda devagar
    e some nas bordas; só pausa enquanto um print está ampliado. Cada card traz quem é e o print real (clique amplia; setas/teclado passam).
    Só prints reais, com autorização do cliente. Sem `src` o card mostra a pendência. */
-export type Print = { src?: string; nome: string; sobre: string };
+export type Print = { src?: string; nome: string; sobre?: string };
 
 export function Depoimentos({ prints }: { prints: Print[] }) {
   const dlg = useRef<HTMLDialogElement>(null);
@@ -26,7 +26,7 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
   const print = (p: Print, grande = false) =>
     p.src ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={p.src} alt={`Depoimento de ${p.nome}`} loading="lazy" className="block w-full" />
+      <img src={p.src} alt={`Depoimento de ${p.nome}`} width={720} height={1280} loading="lazy" className="block h-auto w-full" />
     ) : (
       <div className={`grid aspect-[3/4] place-items-center bg-[#0b141a] p-4 text-center ${grande ? "w-[min(360px,80vw)]" : ""}`}>
         <mark className="bg-[#b5851f] px-1 text-legenda text-bg">[PENDENTE: print do depoimento]</mark>
@@ -68,7 +68,7 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
                   </span>
                   <span className="min-w-0">
                     <b className="block text-[15px] text-ink">{p.nome}</b>
-                    <span className="line-clamp-2 text-[14px] leading-snug text-ink-2">{p.sobre}</span>
+                    {p.sobre && <span className="line-clamp-2 text-[14px] leading-snug text-ink-2">{p.sobre}</span>}
                   </span>
                 </span>
                 <span className="block overflow-hidden rounded-xl">{print(p)}</span>
@@ -94,7 +94,7 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
         <div className="w-[min(360px,80vw)] cursor-default overflow-hidden rounded-xl shadow-[0_0_60px_rgba(12,152,222,.3)]">
           {print(prints[i], true)}
           <p className="bg-surface px-3 py-2.5 text-legenda text-ink-2">
-            {prints[i].nome} · {prints[i].sobre}
+            {[prints[i].nome, prints[i].sobre].filter(Boolean).join(" · ")}
           </p>
         </div>
         {[

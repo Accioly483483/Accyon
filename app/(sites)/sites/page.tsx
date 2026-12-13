@@ -29,7 +29,16 @@ const FAIXA_A = ["Entregue em curto prazo", "Preço fixo", "Feito sob medida", "
 const FAIXA_B = ["2 rodadas de ajuste", "Hospedagem inclusa", "Alterações sem cobrança", "Escolha a forma de pagamento"];
 
 /* PROVA-004: só prints reais, com autorização. Sem src, a caixa mostra [PENDENTE]. */
-const PRINTS: Print[] = Array.from({ length: 6 }, () => ({ nome: "[PENDENTE: nome]", sobre: "[PENDENTE: negócio · cidade]" }));
+// Prints reais, autorizados pelos clientes (confirmado pelo Matheus em 2026-12-13). Nome e negócio como aparecem no print.
+const PRINTS: Print[] = [
+  { src: "/sites/depoimentos/alexia.webp", nome: "Alexia", sobre: "Designer" },
+  { src: "/sites/depoimentos/rn.webp", nome: "RN", sobre: "Estética automotiva" },
+  { src: "/sites/depoimentos/diane.webp", nome: "Diane Duque" },
+  { src: "/sites/depoimentos/benderski.webp", nome: "Benderski", sobre: "Oftalmologia" },
+  { src: "/sites/depoimentos/breno.webp", nome: "Breno" },
+  { src: "/sites/depoimentos/veronica.webp", nome: "Dra. Verônica", sobre: "Consultório" },
+  { src: "/sites/depoimentos/maria-cecilia.webp", nome: "Maria Cecilia" },
+];
 
 const INCLUSO = [
   "Site criado do zero, sem modelo pronto",
@@ -222,7 +231,7 @@ export default function SitesPage() {
         </button>
       </Section>
 
-      {/* Depoimentos (PROVA-015): esteira pronta, aguardando prints reais autorizados */}
+      {/* Depoimentos (PROVA-015): esteira com prints reais autorizados */}
       <Section className="overflow-x-clip" title="Mensagens de quem já tem o site no ar" intro="Toque em uma mensagem para ampliar.">
         <Depoimentos prints={PRINTS} />
       </Section>
