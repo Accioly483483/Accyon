@@ -21,7 +21,9 @@ export async function POST(request: NextRequest) {
 
   const formSlug = String(body.form_slug ?? "").trim();
   const nome = String(body.nome ?? "").trim();
-  const email = String(body.email ?? "").trim();
+  // LP de sites não coleta e-mail: ignora qualquer valor enviado (não validado).
+  // Minúsculas: a checagem de duplicado compara por igualdade exata.
+  const email = formSlug === "lp-sites" ? "" : String(body.email ?? "").trim().toLowerCase();
   const whatsappRaw = String(body.whatsapp ?? "");
   const empresa = String(body.empresa ?? "").trim();
   const servicos = Array.isArray(body.servicos)
@@ -42,47 +44,52 @@ export async function POST(request: NextRequest) {
 
   // Validação server-side (defesa em profundidade; todos os campos obrigatórios).
   if (!formSlug) return bad("Origem do formulário ausente.");
-  if (!nome || nome.split(/\s+/).length < 2)
-    return bad("Informe nome e sobrenome.");
-  if (!EMAIL_RE.test(email)) return bad("E-mail inválido.");
+  // LP de sites (sites.accyon.com.br): 4 campos, sem e-mail nem serviços.
+  const lpSites = formSlug === "lp-sites";
+  if (!nome || (!lpSites && nome.split(/\s+/).length < 2))
+    return bad(lpSites ? "Informe seu nome." : "Informe nome e sobrenome.");
+  if (!lpSites && !EMAIL_RE.test(email)) return bad("E-mail inválido.");
   const whatsapp = whatsappRaw.replace(/\D/g, "");
   if (whatsapp.length < 10 || whatsapp.length > 13)
     return bad("WhatsApp inválido (DDD + número).");
-  if (!empresa) return bad("Informe a empresa.");
+  if (!empresa) return bad(lpSites ? "Informe o seu negócio." : "Informe a empresa.");
+  if (lpSites) {
+    const temSite = String(respostas.tem_site ?? "").trim();
+    if (!temSite) return bad("Informe se você tem site.");
+    servicos.splice(0, servicos.length, "Criação de sites, páginas e Bio (Instagram)");
+  }
   if (servicos.length === 0) return bad("Selecione ao menos um serviço.");
   const melhoria = String(
     (respostas as Record<string, unknown>).melhoria ?? "",
   ).trim();
-  if (melhoria.length < 3) return bad("Descreva o que gostaria que fosse diferente.");
+  if (!lpSites && melhoria.length < 3)
+    return bad("Descreva o que gostaria que fosse diferente.");
 
   const metadata = buildLeadMetadata(clientMeta, request.headers);
   const eventId = crypto.randomUUID();
 
   // Dedup escopo-consciente: mesmo lead pode enviar outro formulário, não o mesmo.
   const dup = await findDuplicate(formSlug, email, whatsapp);
-  if (dup) {
-    return NextResponse.json(
-      { ...dup, duplicate: true, _eventId: eventId },
-      { status: 200 },
-    );
-  }
+  // Mesma resposta para duplicado e novo: o endpoint não revela se o contato já existe
+  // e nunca devolve o registro salvo (dados pessoais, LGPD).
+  if (dup) return NextResponse.json({ _eventId: eventId }, { status: 201 });
 
   try {
-    const lead = await saveLead({
+    await saveLead({
       form_slug: formSlug,
       nome,
       email,
       whatsapp,
       empresa,
       servicos,
-      respostas: { ...respostas, melhoria },
+      respostas: lpSites ? respostas : { ...respostas, melhoria },
       utms,
       metadata,
     });
 
     // Tracking server-side (CAPI) entra aqui na Fase 2 do plano, fire-and-forget.
 
-    return NextResponse.json({ ...lead, _eventId: eventId }, { status: 201 });
+    return NextResponse.json({ _eventId: eventId }, { status: 201 }); // igual ao duplicado
   } catch (err) {
     const msg =
       err instanceof Error ? err.message : "Erro ao enviar. Tente novamente.";
