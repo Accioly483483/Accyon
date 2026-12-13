@@ -299,12 +299,12 @@
   .trP { position: relative; left: auto; top: auto; transform: none !important; opacity: 1 !important; flex: none; width: 240px; }
 }
 /* ---------- COMP-017 (exato): lista que se monta item a item, em ciclo ---------- */
-.monta { position: relative; aspect-ratio: 16 / 9; margin-top: 1.25rem; background: #030405; border: 1px solid rgba(255, 255, 255, 0.06); }
-.montaLista { position: absolute; inset: 12% 9%; display: flex; flex-direction: column; justify-content: center; gap: 0.55rem; }
+.monta { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #030405; }
+.montaLista { position: absolute; inset: 12% 9%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
 .check { width: 100%; padding: 0.28rem 0.45rem; border-radius: 0.25rem; background: #ffffff09; color: #f2f3f5;
   font: 600 clamp(0.82rem, 1.1vw, 1rem) / 1.4 var(--font-display), sans-serif;
   opacity: 0; transform: translateY(0.55rem); animation: montaCiclo 4.8s ease-out infinite; }
-.check b { color: #7cc8f0; font-weight: 600; }
+.check b { color: rgb(66, 167, 224); font-weight: 700; }
 .check:nth-child(1) { animation-delay: 0.1s; }
 .check:nth-child(2) { animation-delay: 0.6s; }
 .check:nth-child(3) { animation-delay: 1.1s; }

@@ -26,6 +26,13 @@ const CTA = m.brilho;
 const FAIXA_A = ["Entregue em curto prazo", "Preço fixo", "Feito sob medida", "Pronto para o Google"];
 const FAIXA_B = ["2 rodadas de ajuste", "Hospedagem inclusa", "Alterações sem cobrança", "Escolha a forma de pagamento"];
 
+/* COMP-017: o que se monta no quadro de cada cartão */
+const MONTA: Record<string, string[]> = {
+  site: ["Site sob medida", "SEO e GEO", "WhatsApp direto"],
+  painel: ["Tudo do Pacote 1", "Painel de contatos", "Cada pedido registrado"],
+  ensaio: ["Site + painel", "Ensaio fotográfico", "10 imagens para as redes"],
+};
+
 const PACOTES: [string, string, string, string][] = [
   ["Pacote 1", "Site", "Pensado sob medida, com tudo o que você deseja apresentar: seções, copies, imagens, movimento, SEO e GEO, chamadas para ação direto para o WhatsApp.", "site"],
   ["Pacote 2", "Site + painel de contatos", "Pacote 1 + painel só seu onde acompanha cada contato registrado pelo site: nome, telefone e o que a pessoa pediu. Registros em sistema além das conversas do WhatsApp.", "painel"],
@@ -46,11 +53,12 @@ const INCLUSO = [
 const PORQUE = [
   "Visibilidade real para o seu negócio",
   "Autoridade para você e sua marca",
-  "Mais credibilidade e profissionalismo",
+  "Credibilidade e profissionalismo",
   "Seus visitantes têm clareza sobre seus serviços",
   "Seja encontrado no Google",
   "Mostre melhor quem você é",
   "Sua vitrine personalizada na tela do celular",
+  "Elo entre seu Instagram e WhatsApp",
 ];
 
 const SOLUCOES: [string, string][] = [
@@ -138,7 +146,7 @@ export default function SitesPage() {
       <Section className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
         <Converge className="grid gap-4 lg:grid-cols-3">
           {PACOTES.map(([n, t, d, chave]) => (
-            <div key={n} className="flex flex-col border border-line-2 bg-surface p-6">
+            <div key={n} className="flex flex-col overflow-hidden border border-line-2 bg-surface p-6">
               <span className="mono text-eyebrow uppercase text-sinal">{n}</span>
               <h3 className="mt-3 text-subtitulo text-ink">{t}</h3>
               <p className="mt-4 text-corpo text-ink-2">{d}</p>
@@ -146,6 +154,15 @@ export default function SitesPage() {
                 <button type="button" data-abre="form" data-pacote={chave} data-cta={`pacote-${chave}`} className={`${CTA} w-full`}>
                   Quero este pacote
                 </button>
+              </div>
+              <div className={`${m.monta} -mx-6 -mb-6 mt-6`} aria-hidden>
+                <div className={m.montaLista}>
+                  {MONTA[chave].map((it) => (
+                    <span key={it} className={m.check}>
+                      <b>✓</b>&nbsp; {it}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           ))}
@@ -253,18 +270,12 @@ export default function SitesPage() {
       {/* Depoimentos: escondido até haver depoimentos reais autorizados */}
       <section hidden aria-label="O que dizem os clientes" />
 
-      {/* FAQ */}
-      <Section title="Perguntas frequentes">
-        <div className="max-w-[52rem] border-t border-line">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group border-b border-line">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-5 text-corpo font-medium text-ink">
-                {q}
-                <span aria-hidden className="mono mt-0.5 text-sinal transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="pb-5 text-corpo text-ink-2">{a}</p>
-            </details>
-          ))}
+      {/* FAQ em pop-up */}
+      <Section compact>
+        <div className="text-center">
+          <button type="button" data-abre="faq" data-cta="faq" className={CTA}>
+            Perguntas frequentes
+          </button>
         </div>
       </Section>
 
@@ -275,6 +286,20 @@ export default function SitesPage() {
 
       <Popup id="form" titulo="Conte um pouco sobre você">
         <SitesLeadForm />
+      </Popup>
+
+      <Popup id="faq" titulo="Perguntas frequentes">
+        <div className="border-t border-line">
+          {FAQ.map(([q, r]) => (
+            <details key={q} className="group border-b border-line">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-corpo font-medium text-ink">
+                {q}
+                <span aria-hidden className="mono mt-0.5 text-sinal transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="pb-4 text-corpo text-ink-2">{r}</p>
+            </details>
+          ))}
+        </div>
       </Popup>
 
       <Popup id="detalhes" titulo="Em todos os pacotes">
