@@ -29,24 +29,33 @@ export async function findDuplicate(
   email: string,
   whatsappDigits: string,
 ): Promise<Lead | null> {
+  // Segurança: nunca montar .or() com texto do usuário (injeção de filtro PostgREST).
+  // Cada critério vai por um filtro parametrizado do supabase-js, em consultas separadas.
   const normEmail = email.trim().toLowerCase();
-  // Sem e-mail (LP de sites), compara só o WhatsApp: e-mail vazio casaria com
-  // todo lead anterior sem e-mail e marcaria cada envio novo como duplicado.
-  const filtro = normEmail
-    ? `email.ilike.${normEmail},whatsapp.eq.${whatsappDigits}`
-    : `whatsapp.eq.${whatsappDigits}`;
-  const { data, error } = await supabaseAdmin
+  const porWhats = supabaseAdmin
     .from("accyon_leads")
     .select("*")
     .eq("form_slug", formSlug)
-    .or(filtro)
+    .eq("whatsapp", whatsappDigits)
     .limit(1);
+  // Sem e-mail (LP de sites), compara só o WhatsApp: e-mail vazio casaria com
+  // todo lead anterior sem e-mail e marcaria cada envio novo como duplicado.
+  const porEmail = normEmail
+    ? supabaseAdmin
+        .from("accyon_leads")
+        .select("*")
+        .eq("form_slug", formSlug)
+        .ilike("email", normEmail.replace(/[\\%_]/g, "\\$&")) // curingas escapados: igualdade sem caixa
+        .limit(1)
+    : null;
 
+  const [w, e] = await Promise.all([porWhats, porEmail]);
+  const error = w.error ?? e?.error;
   if (error) {
     console.error("[db-leads] findDuplicate:", error.message);
     return null; // não bloqueia o envio por falha na checagem
   }
-  return (data?.[0] as Lead) ?? null;
+  return ((w.data?.[0] ?? e?.data?.[0]) as Lead) ?? null;
 }
 
 /** Todas as leads, mais novas primeiro. Uso do painel (server, service_role). */

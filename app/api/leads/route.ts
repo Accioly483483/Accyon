@@ -21,7 +21,8 @@ export async function POST(request: NextRequest) {
 
   const formSlug = String(body.form_slug ?? "").trim();
   const nome = String(body.nome ?? "").trim();
-  const email = String(body.email ?? "").trim();
+  // LP de sites não coleta e-mail: ignora qualquer valor enviado (não validado).
+  const email = formSlug === "lp-sites" ? "" : String(body.email ?? "").trim();
   const whatsappRaw = String(body.whatsapp ?? "");
   const empresa = String(body.empresa ?? "").trim();
   const servicos = Array.isArray(body.servicos)
@@ -69,10 +70,8 @@ export async function POST(request: NextRequest) {
   // Dedup escopo-consciente: mesmo lead pode enviar outro formulário, não o mesmo.
   const dup = await findDuplicate(formSlug, email, whatsapp);
   if (dup) {
-    return NextResponse.json(
-      { ...dup, duplicate: true, _eventId: eventId },
-      { status: 200 },
-    );
+    // Nunca devolver o registro existente: exporia dados de outra pessoa (LGPD).
+    return NextResponse.json({ duplicate: true, _eventId: eventId }, { status: 200 });
   }
 
   try {
