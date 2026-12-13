@@ -23,8 +23,8 @@ export const metadata: Metadata = {
 
 const CTA = m.brilho;
 
-const FAIXA_A = ["Entrega em 7 dias", "Preço fixo", "Feito sob medida", "Pronto para o Google"];
-const FAIXA_B = ["2 rodadas de ajuste", "Hospedagem inclusa", "Alterações sem cobrança", "Parcelado em 3x"];
+const FAIXA_A = ["Entregue em curto prazo", "Preço fixo", "Feito sob medida", "Pronto para o Google"];
+const FAIXA_B = ["2 rodadas de ajuste", "Hospedagem inclusa", "Alterações sem cobrança", "Escolha a forma de pagamento"];
 
 const PACOTES: [string, string, string, string][] = [
   ["Pacote 1", "Site", "Pensado sob medida, com tudo o que você deseja apresentar: seções, copies, imagens, movimento, SEO e GEO, chamadas para ação direto para o WhatsApp.", "site"],
@@ -95,8 +95,8 @@ export default function SitesPage() {
               Quando alguém procura o que você faz no Google, encontra você ou outra pessoa?
             </h1>
             <p className="mt-6 max-w-measure text-corpo text-ink-2">
-              Eu crio sites sob medida para negócios de qualquer tamanho. Cada site é pensado para aparecer no Google e levar quem
-              visita a chamar você no WhatsApp. O site fica pronto em 7 dias, com preço fixo combinado antes de começar.
+              Sites sob medida para negócios de qualquer tamanho. Pensado para aparecer no Google, na sua Bio do Instagram e
+              levar quem visita até o seu WhatsApp.
             </p>
             <div id="cta-dobra" className="mt-8">
               <button type="button" data-abre="form" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
@@ -166,7 +166,7 @@ export default function SitesPage() {
       </section>
 
       {/* MOTION-040: respiro com ondas atrás da frase */}
-      <Ondas frase="Seu negócio em uma vitrine, onde pode ser visto." />
+      <Ondas frase="Seu negócio em uma vitrine, onde pode ser visto mais fácil." />
 
       {/* Quem faz (PROVA-010: scanner na foto; linha do tempo no lugar do gráfico, sem número comprovável ainda) */}
       <Section eyebrow="Quem vai fazer o seu site" title="Oi, eu sou Matheus, fundador da Accyon.">

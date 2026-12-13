@@ -36,9 +36,9 @@ export function Popup({ id, titulo, children }: { id: string; titulo: string; ch
       aria-labelledby={`${id}-titulo`}
       className="m-auto w-[calc(100%-24px)] max-w-lg border border-line-2 bg-surface p-0 text-ink backdrop:bg-black/75 backdrop:backdrop-blur-sm"
     >
-      <div className="max-h-[88svh] overflow-y-auto p-6 md:p-8">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <h2 id={`${id}-titulo`} className="text-subtitulo text-ink">
+      <div className="max-h-[94svh] overflow-y-auto p-4 md:p-7">
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 id={`${id}-titulo`} className="text-[1.3rem] font-medium leading-tight text-ink">
             {titulo}
           </h2>
           <button

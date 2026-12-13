@@ -119,20 +119,20 @@ export function SitesLeadForm() {
   }
 
   const input =
-    "w-full border border-line-2 bg-bg p-4 text-corpo text-ink outline-none transition-colors focus:border-sinal";
-  const label = "mb-2 block text-legenda text-ink-2";
+    "w-full border border-line-2 bg-bg px-3 py-2 text-corpo text-ink outline-none transition-colors focus:border-sinal";
+  const label = "mb-1 block text-legenda text-ink-2";
 
   return (
-    <form onSubmit={enviar} noValidate className="space-y-4">
+    <form onSubmit={enviar} noValidate className="space-y-2.5">
       <fieldset>
         <legend className={label}>Pacote</legend>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {(Object.keys(PACOTES_MSG) as Pacote[]).map((k) => (
             <label
               key={k}
-              className={`flex cursor-pointer items-center gap-3 border p-3 text-corpo transition-colors ${pacote === k ? "border-sinal text-ink" : "border-line-2 text-ink-2 hover:text-ink"}`}
+              className={`flex min-h-[3rem] cursor-pointer items-center justify-center border px-2 py-2 text-center text-legenda leading-tight transition-colors focus-within:ring-2 focus-within:ring-sinal ${pacote === k ? "border-sinal bg-[rgba(12,152,222,.14)] text-ink" : "border-line-2 text-ink-2 hover:text-ink"}`}
             >
-              <input type="radio" name="pacote" value={k} checked={pacote === k} onChange={() => setPacote(k)} className="accent-[#0c98de]" />
+              <input type="radio" name="pacote" value={k} checked={pacote === k} onChange={() => setPacote(k)} className="sr-only" />
               {PACOTES_MSG[k].rotulo}
             </label>
           ))}
@@ -158,7 +158,7 @@ export function SitesLeadForm() {
       {erro && <p role="alert" className="mono text-legenda text-danger">{erro}</p>}
 
       <button type="submit" disabled={enviando} data-cta="formulario" className={`${m.brilho} w-full`}>
-        {enviando ? "Enviando..." : "Enviar e ir para o WhatsApp"}
+        {enviando ? "Enviando..." : "Enviar"}
       </button>
       <p className="text-legenda text-ink-2">
         Seus dados são usados só para eu entrar em contato com você. Veja a{" "}
