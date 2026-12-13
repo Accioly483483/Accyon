@@ -7,6 +7,7 @@ import { Reveal } from "@/components/Reveal";
 import { SitesLeadForm } from "@/components/sites/SitesLeadForm";
 import { BarraFixa } from "@/components/sites/BarraFixa";
 import { Popup } from "@/components/sites/Popup";
+import { PACOTES, CartaoPacote } from "@/components/sites/pacotes";
 import { Depoimentos, type Print } from "@/components/sites/Depoimentos";
 import { HeroCelular, Converge, Tour3D, CampoPontos, AutorCard, Ondas } from "@/components/sites/Motion";
 import m from "@/components/sites/sites.module.css";
@@ -27,21 +28,8 @@ const CTA = m.brilho;
 const FAIXA_A = ["Entregue em curto prazo", "Preço fixo", "Feito sob medida", "Pronto para o Google"];
 const FAIXA_B = ["2 rodadas de ajuste", "Hospedagem inclusa", "Alterações sem cobrança", "Escolha a forma de pagamento"];
 
-/* COMP-017: o que se monta no quadro de cada cartão */
-const MONTA: Record<string, string[]> = {
-  site: ["Site sob medida", "SEO e GEO", "WhatsApp direto"],
-  painel: ["Tudo do Pacote 1", "Painel de contatos", "Cada pedido registrado"],
-  ensaio: ["Site + painel", "Ensaio fotográfico", "10 imagens para as redes"],
-};
-
 /* PROVA-004: só prints reais, com autorização. Sem src, a caixa mostra [PENDENTE]. */
 const PRINTS: Print[] = Array.from({ length: 6 }, () => ({ legenda: "[PENDENTE: nome · cidade · mês]" }));
-
-const PACOTES: [string, string, string, string][] = [
-  ["Pacote 1", "Site", "Pensado sob medida, com tudo o que você deseja apresentar: seções, copies, imagens, movimento, SEO e GEO, chamadas para ação direto para o WhatsApp.", "site"],
-  ["Pacote 2", "Site + painel de contatos", "Pacote 1 + painel só seu onde acompanha cada contato registrado pelo site: nome, telefone e o que a pessoa pediu. Registros em sistema além das conversas do WhatsApp.", "painel"],
-  ["Pacote 3", "Site + painel de contatos + imagens exclusivas", "Pacote 1 e 2 + ensaio fotográfico seu com 10 imagens geradas para as suas redes sociais.", "ensaio"],
-];
 
 const INCLUSO = [
   "Site criado do zero, sem modelo pronto",
@@ -150,26 +138,8 @@ export default function SitesPage() {
       <Section className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
         {/* COMP-017 exato (k-card, k-badge, cena 16:9). No celular, a mesma grade de 3 é reduzida para caber. */}
         <Converge escala={960} className={m.pacGrade}>
-          {PACOTES.map(([n, t, d, chave]) => (
-            <article key={n} className={m.kCard}>
-              <div className={m.kCorpo}>
-                <span className={m.kBadge}>{n.toUpperCase()}</span>
-                <h3>{t}</h3>
-                <p>{d}</p>
-                <button type="button" data-abre="form" data-pacote={chave} data-cta={`pacote-${chave}`} className={`${CTA} mt-5 w-full`}>
-                  Quero este pacote
-                </button>
-              </div>
-              <div className={m.monta} aria-hidden>
-                <div className={m.montaLista}>
-                  {MONTA[chave].map((it) => (
-                    <span key={it} className={m.check}>
-                      <b>✓</b>&nbsp; {it}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </article>
+          {PACOTES.map((p) => (
+            <CartaoPacote key={p[3]} p={p} />
           ))}
         </Converge>
         <div className="mt-8 text-center">
@@ -205,8 +175,8 @@ export default function SitesPage() {
         >
           <div className="space-y-4 text-corpo text-ink-2">
             <p>
-              Trabalhei 5 anos como Gestor De Automações e Analista De Dados. Criar sites me permite dar a qualquer negócio, de
-              qualquer tamanho, a chance de ter visto na internet.
+              Trabalhei 5 anos como Gestor de Automações e Analista de Dados. Criar sites me permite dar a qualquer negócio, de
+              qualquer tamanho, a chance de ser visto na internet.
             </p>
             <p>Cada site é feito com muito capricho e pensado para o seu público, produto e nicho.</p>
             <p>
