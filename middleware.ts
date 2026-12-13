@@ -14,6 +14,12 @@ export async function middleware(req: NextRequest) {
     url.pathname = "/sites";
     return NextResponse.rewrite(url);
   }
+  // /sua-experiencia (complemento da LP): mesmo endereço no subdomínio, no www e no local.
+  if (path === "/sua-experiencia") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/sites/sua-experiencia";
+    return NextResponse.rewrite(url);
+  }
   // Fora do painel, nada a checar (evita consulta ao Supabase em toda página).
   if (!path.startsWith("/admin") && path !== "/login") return NextResponse.next();
 
@@ -50,4 +56,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/", "/admin/:path*", "/login"] };
+export const config = { matcher: ["/", "/sua-experiencia", "/admin/:path*", "/login"] };

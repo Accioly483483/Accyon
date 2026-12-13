@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /* Vídeo do Matheus explicando os 3 pacotes. No fim ele diz "clica no botão que acabou de aparecer
-   aqui embaixo": o botão surge aos 60 s (ou ao terminar) e abre o formulário.
+   aqui embaixo": o botão surge aos 60 s (ou ao terminar) e leva a /sua-experiencia.
    Botão = CTA da OFERTA-010 (xq-cta: ciano, 60 px, raio 8, reflexo que passa a cada 4,2 s),
    na largura do vídeo. */
 const APARECE_EM = 60;
@@ -50,9 +50,8 @@ export function VideoPacotes() {
       >
         <div className="min-h-0 overflow-hidden">
           <div className="pt-6">
-            <button
-              type="button"
-              data-abre="form"
+            <a
+              href="/sua-experiencia"
               data-cta="video"
               tabIndex={botao ? undefined : -1}
               className="relative flex min-h-[60px] w-full items-center justify-center overflow-hidden rounded-[8px] bg-[#00E5FF] px-4 py-[18px] sm:px-9 text-[16px] font-extrabold uppercase leading-[1.2] tracking-[.02em] text-[#0B0B0B] transition-transform duration-[140ms] ease-[cubic-bezier(.23,1,.32,1)] active:scale-[.97]"
@@ -63,7 +62,7 @@ export function VideoPacotes() {
                 className="absolute left-0 top-[-50%] h-[200%] w-[28%] bg-white/35 [transform:translateX(-200%)_skewX(-20deg)]"
               />
               <span className="relative">Quero a experiência completa</span>
-            </button>
+            </a>
           </div>
         </div>
       </div>
