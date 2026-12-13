@@ -11,7 +11,7 @@ export const MONTA: Record<string, string[]> = {
 export const PACOTES: [string, string, string, string][] = [
   ["Pacote 1", "Site", "Pensado sob medida, com tudo o que você deseja apresentar: seções, copies, imagens, movimento, SEO e GEO, chamadas para ação direto para o WhatsApp.", "site"],
   ["Pacote 2", "Site + painel de contatos", "Pacote 1 + painel só seu onde acompanha cada contato registrado pelo site: nome, telefone e o que a pessoa pediu. Registros em sistema além das conversas do WhatsApp.", "painel"],
-  ["Pacote 3", "Site + painel de contatos + imagens exclusivas", "Pacote 1 e 2 + ensaio fotográfico seu com 10 imagens geradas para as suas redes sociais.", "ensaio"],
+  ["Pacote 3", "Site + painel de contatos + Ensaio Fotográfico", "Pacote 1 e 2 + ensaio fotográfico seu com 10 imagens geradas para as suas redes sociais.", "ensaio"],
 ];
 
 export function CartaoPacote({ p: [n, t, d, chave], className = "" }: { p: (typeof PACOTES)[number]; className?: string }) {

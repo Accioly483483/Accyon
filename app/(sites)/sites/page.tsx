@@ -62,15 +62,6 @@ const SOLUCOES: [string, string][] = [
   ["Não tem onde se apresentar?", "Quando pedirem \"me manda o site\", você manda um link que fala por você."],
 ];
 
-const MUDANCAS: [string, string][] = [
-  ["Você sabe quando o site fica pronto.", "São 7 dias. Dá para planejar o lançamento, avisar seus clientes e parar de adiar."],
-  ["Você sabe o que acontece em cada etapa.", "Do primeiro questionário até o site no ar, cada passo tem começo e fim. Você não fica sem notícias perguntando \"e aí, como está?\"."],
-  ["Quem visita sabe o que fazer.", "O site é organizado para levar o visitante até o contato. O botão do WhatsApp fica sempre à vista. E o texto responde as dúvidas que costumam travar a decisão."],
-  ["Seu negócio pode ser encontrado no Google e nas IAs (ferramentas de inteligência artificial, como o ChatGPT).", "O site já nasce preparado para aparecer em buscas e em respostas do ChatGPT, do Gemini e do Claude."],
-  ["Os detalhes são revisados antes de você ver.", "Telefone, endereço, links, botões, a leitura no celular. Eu confiro tudo isso para você não descobrir um erro pelo cliente."],
-  ["Cada site parte do seu nicho e do seu cliente.", "Não uso modelo pronto com seu logo trocado. Uma clínica precisa passar segurança. Uma pizzaria precisa abrir o apetite e mostrar o cardápio."],
-];
-
 const FAQ: [string, string][] = [
   ["Quanto custa?", "Depende do pacote que você escolher. Eu passo o valor na primeira conversa, depois de entender o seu negócio. O preço é fixo: o que for combinado é o que você paga, à vista ou parcelado em até 3x."],
   ["Quanto tempo leva?", "7 dias, contando a partir do briefing respondido."],
@@ -229,18 +220,6 @@ export default function SitesPage() {
         <button type="button" data-abre="form" data-cta="solucao" className={`${CTA} mt-6`}>
           Quero meu site sob medida
         </button>
-      </Section>
-
-      {/* O que muda */}
-      <Section surface title="O que muda para você na prática">
-        <dl className="grid gap-8 md:grid-cols-2">
-          {MUDANCAS.map(([t, d]) => (
-            <Reveal key={t} className="border-t border-line-2 pt-5">
-              <dt className="text-corpo font-medium text-ink">{t}</dt>
-              <dd className="mt-2 text-corpo text-ink-2">{d}</dd>
-            </Reveal>
-          ))}
-        </dl>
       </Section>
 
       {/* Depoimentos (PROVA-004): caixas prontas, aguardando prints reais autorizados */}

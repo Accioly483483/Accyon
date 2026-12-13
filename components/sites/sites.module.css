@@ -312,12 +312,13 @@
 .kCard { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(145, 173, 196, 0.17); border-radius: 1rem;
   background: #080a10b8; box-shadow: 0 1.5rem 4rem #0000003d; }
 .kCorpo { padding: 1.6rem 1.35rem 1.4rem; }
-.kCorpo h3 { margin: 1rem 0 0.45rem; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1.25; color: #f2f3f4; }
-.kCorpo p { color: #e2e6eb9e; font-size: 0.86rem; line-height: 1.5; max-width: none; }
+.kCorpo h3 { margin: 1rem 0 0.55rem; font-size: 1.4rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1.25; color: #f2f3f4; }
+.kCorpo p { color: #e2e6eb9e; font-size: 1rem; line-height: 1.55; max-width: none; }
 .kBadge { display: inline-flex; align-items: center; min-height: 1.55rem; padding: 0.12rem 0.55rem; border: 1px solid rgba(66, 167, 224, 0.42);
   border-radius: 0.2rem; color: rgb(66, 167, 224); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.01em; }
-.monta { position: relative; aspect-ratio: 16 / 9; margin-top: auto; overflow: hidden; background: #030405; }
-.montaLista { position: absolute; inset: 12% 9%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
+/* altura pelo conteúdo (não 16:9): sem o vão vazio abaixo dos 3 itens */
+.monta { position: relative; margin-top: auto; overflow: hidden; background: #030405; }
+.montaLista { position: relative; padding: 1.25rem 9% 1.4rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
 .check { width: 100%; padding: 0.28rem 0.45rem; border-radius: 0.25rem; background: #ffffff09; color: #f2f3f5;
   font: 600 clamp(0.82rem, 1.1vw, 1rem) / 1.4 var(--font-display), sans-serif;
   opacity: 0; transform: translateY(0.55rem); animation: montaCiclo 4.8s ease-out infinite; }
