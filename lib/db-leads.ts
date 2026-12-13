@@ -45,7 +45,8 @@ export async function findDuplicate(
         .from("accyon_leads")
         .select("*")
         .eq("form_slug", formSlug)
-        .ilike("email", normEmail.replace(/[\\%_]/g, "\\$&")) // curingas escapados: igualdade sem caixa
+        // igualdade exata (sem ilike: PostgREST trata * como curinga). E-mail é gravado em minúsculas pelo /api/leads.
+        .eq("email", normEmail)
         .limit(1)
     : null;
 
