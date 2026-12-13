@@ -25,6 +25,16 @@ Repertório de padrões de páginas de referência (hero, motion, oferta, copy..
 - Gravar: `node --env-file=.env.local scripts/biblioteca-upsert.mjs "<arquivo.md>" --dry` (confere) e sem `--dry` (grava). Cumulativo: código existente tem o conteúdo trocado e as URLs somadas.
 - Renderização: `components/admin/BriefingMarkdown.tsx` (subconjunto de markdown, sem HTML cru).
 
+## LP de criação de sites (`/sites`, futuro `sites.accyon.com.br`)
+
+- Página em `app/(sites)/sites/page.tsx`, layout próprio (cabeçalho enxuto, sem menu). `noindex` até o lançamento.
+- `middleware.ts` serve `/sites` na raiz quando o host começa com `sites.`. Falta: domínio na Vercel e CNAME no DNS.
+- Formulário `components/sites/SitesLeadForm.tsx`: 4 campos, grava em `accyon_leads` com `form_slug = "lp-sites"` (sem e-mail; dedup só por WhatsApp) e abre o WhatsApp com mensagem pronta.
+- Copy: `../Estruturação/copy LP sites/copy-lp-sites-accyon.md`. Regra: a página não menciona IA na criação do site nem das imagens.
+- Topo e motions vindos da Biblioteca, em azul Accyon (`components/sites/Motion.tsx` + `sites.module.css`, sem GSAP): HERO-012 (celular girando com a rolagem), MOTION-045 (faixas cruzadas), MOTION-016 (3 pacotes convergindo), MOTION-046 (exato do demo, em azul: 8 etapas desenhadas, "Como o seu site é construído"), CTA-004 em todos os botões (`.brilho`), fonte Inter só nesta LP (layout do grupo `(sites)`), MOTION-014 (campo de pontos atrás do CTA final e formulário), MOTION-040 (ondas atrás de "feito sob medida.", depois do tour), PROVA-010 (card do fundador com scanner; o gráfico antes/depois virou linha do tempo até haver número comprovável com fonte), COMP-017 (checklist em ciclo no passo 6). Telas do celular e do tour: sites de exemplo com nomes fictícios (`components/sites/MockSite.tsx`), marcados como ilustrativos; trocar por prints reais quando houver portfólio.
+- Lead "Teste LP Sites" no banco é de teste (2026-12-12).
+- Estado (2026-12-13): rodando só local (`npm run dev`, abrir `/sites`), nunca publicada. Pendências: foto do Matheus e sites já feitos (marcados em amarelo na página); número comprovável para a barra do PROVA-010 (opcional); domínio `sites.accyon.com.br` na Vercel + CNAME no DNS; tirar o `noindex` no lançamento; apagar o lead de teste (só com ordem).
+
 ## Documentação de referência
 
 Regras de design, copy e formulários ficam em `../Estruturação/` (fora deste repo):

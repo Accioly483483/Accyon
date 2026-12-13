@@ -6,6 +6,17 @@ const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 export async function middleware(req: NextRequest) {
+  const path = req.nextUrl.pathname;
+
+  // sites.accyon.com.br: a raiz mostra a LP de criação de sites (/sites).
+  if (req.headers.get("host")?.startsWith("sites.") && path === "/") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/sites";
+    return NextResponse.rewrite(url);
+  }
+  // Fora do painel, nada a checar (evita consulta ao Supabase em toda página).
+  if (!path.startsWith("/admin") && path !== "/login") return NextResponse.next();
+
   let res = NextResponse.next({ request: req });
 
   const supabase = createServerClient(URL, ANON, {
@@ -25,7 +36,6 @@ export async function middleware(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   const admin = isAdmin(user?.email);
-  const path = req.nextUrl.pathname;
 
   if (path.startsWith("/admin") && !admin) {
     const url = req.nextUrl.clone();
@@ -40,4 +50,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/admin/:path*", "/login"] };
+export const config = { matcher: ["/", "/admin/:path*", "/login"] };

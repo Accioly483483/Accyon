@@ -30,11 +30,16 @@ export async function findDuplicate(
   whatsappDigits: string,
 ): Promise<Lead | null> {
   const normEmail = email.trim().toLowerCase();
+  // Sem e-mail (LP de sites), compara só o WhatsApp: e-mail vazio casaria com
+  // todo lead anterior sem e-mail e marcaria cada envio novo como duplicado.
+  const filtro = normEmail
+    ? `email.ilike.${normEmail},whatsapp.eq.${whatsappDigits}`
+    : `whatsapp.eq.${whatsappDigits}`;
   const { data, error } = await supabaseAdmin
     .from("accyon_leads")
     .select("*")
     .eq("form_slug", formSlug)
-    .or(`email.ilike.${normEmail},whatsapp.eq.${whatsappDigits}`)
+    .or(filtro)
     .limit(1);
 
   if (error) {
