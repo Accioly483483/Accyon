@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* PROVA-015: esteira de depoimentos de ponta a ponta, anda devagar, pausa sob o mouse/foco
-   e some nas bordas. Cada card traz quem é e o print real (clique amplia; setas/teclado passam).
+/* PROVA-015: esteira de depoimentos de ponta a ponta, anda devagar
+   e some nas bordas; só pausa enquanto um print está ampliado. Cada card traz quem é e o print real (clique amplia; setas/teclado passam).
    Só prints reais, com autorização do cliente. Sem `src` o card mostra a pendência. */
 export type Print = { src?: string; nome: string; sobre: string };
 
@@ -11,6 +11,7 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [i, setI] = useState(0);
   const [anda, setAnda] = useState(false);
+  const [aberto, setAberto] = useState(false); // só o clique (print ampliado) pausa a esteira
   const ir = (n: number) => setI((n + prints.length) % prints.length);
 
   // Só anda (e clona) com movimento permitido; começa depois do load.
@@ -40,11 +41,11 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
       <div
         role="region"
         aria-label="Depoimentos"
-        className="group relative left-1/2 w-screen -translate-x-1/2 overflow-x-auto [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative left-1/2 w-screen -translate-x-1/2 overflow-x-auto [mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35)_7%,#000_22%,#000_78%,rgba(0,0,0,.35)_93%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <div
-          style={anda ? { animationName: "dp-esteira", animationDuration: `${Math.max(30, prints.length * 5.5)}s`, animationTimingFunction: "linear", animationIterationCount: "infinite" } : undefined}
-          className="flex w-max items-stretch gap-5 py-1.5 pr-5 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]"
+          style={anda ? { animationName: "dp-esteira", animationDuration: `${Math.max(50, prints.length * 10)}s`, animationTimingFunction: "linear", animationIterationCount: "infinite", animationPlayState: aberto ? "paused" : "running" } : undefined}
+          className="flex w-max items-stretch gap-5 py-1.5 pr-5"
         >
           {cards.map((p, n) => {
             const clone = n >= prints.length;
@@ -56,6 +57,7 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
                 tabIndex={clone ? -1 : undefined}
                 onClick={() => {
                   setI(n % prints.length);
+                  setAberto(true);
                   dlg.current?.showModal();
                 }}
                 className="flex w-[min(300px,74vw)] flex-none cursor-zoom-in flex-col rounded-[18px] border border-[rgba(12,152,222,.28)] bg-[linear-gradient(180deg,rgba(12,152,222,.07),rgba(255,255,255,.02))] p-4 text-left transition-shadow duration-200 hover:shadow-[0_8px_32px_rgba(12,152,222,.22)]"
@@ -79,6 +81,7 @@ export function Depoimentos({ prints }: { prints: Print[] }) {
       <dialog
         ref={dlg}
         aria-label="Depoimento ampliado"
+        onClose={() => setAberto(false)}
         onClick={(e) => {
           if (e.target === dlg.current) dlg.current.close();
         }}
