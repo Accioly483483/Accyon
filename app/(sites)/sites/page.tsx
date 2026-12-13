@@ -133,7 +133,7 @@ export default function SitesPage() {
           <h2 className="text-titulo font-medium text-ink">Os 3 pacotes, em 1 minuto</h2>
           <p className="mt-4 text-corpo text-ink-2">Aperte o play: eu explico o que cada pacote entrega.</p>
         </div>
-        <VideoPacotes botaoClassName={CTA} />
+        <VideoPacotes />
       </Section>
 
       {/* Pacotes (MOTION-016: cards convergem) + "mais detalhes" em pop-up */}
