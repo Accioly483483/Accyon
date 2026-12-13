@@ -237,7 +237,8 @@
 /* ---------- MOTION-046 (exato do demo da Biblioteca; laranja trocado pelo azul Accyon) ---------- */
 .secAlt { background: rgba(14, 18, 22, 0.78); border-block: 1px solid rgba(12, 152, 222, 0.14); }
 .cab { text-align: center; padding: 72px 0 0; }
-.tr { position: relative; height: calc(100svh + (var(--n) - 1) * 50svh); }
+/* celular: 25svh por página (o demo usa 50svh; 8 páginas davam 4,6 telas de rolagem). Computador igual ao demo. */
+.tr { position: relative; height: calc(100svh + (var(--n) - 1) * 25svh); }
 @media (min-width: 900px) { .tr { height: calc(100svh + (var(--n) - 1) * 30svh); } }
 .trPalco { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; justify-content: center; perspective: 1200px; overflow: clip; }
 .trPalco::before { content: ""; position: absolute; left: 50%; top: 48%; width: min(760px, 92vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;

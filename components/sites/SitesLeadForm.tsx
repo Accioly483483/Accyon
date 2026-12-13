@@ -30,6 +30,17 @@ export function SitesLeadForm() {
   const [enviando, setEnviando] = useState(false);
   const [waUrl, setWaUrl] = useState("");
   const [started, setStarted] = useState(false);
+  const [pacote, setPacote] = useState("");
+
+  // Botões "Quero este pacote" (data-pacote) levam ao formulário com o pacote anotado.
+  useEffect(() => {
+    const clique = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>("[data-pacote]");
+      if (a?.dataset.pacote) setPacote(a.dataset.pacote);
+    };
+    document.addEventListener("click", clique);
+    return () => document.removeEventListener("click", clique);
+  }, []);
 
   useEffect(() => {
     if (!waUrl) return;
@@ -61,7 +72,7 @@ export function SitesLeadForm() {
           nome: nome.trim(),
           whatsapp: d,
           empresa: negocio.trim(),
-          respostas: { tem_site: temSite },
+          respostas: pacote ? { tem_site: temSite, pacote } : { tem_site: temSite },
           utms: getUtms(),
           metadata: {
             userAgent: navigator.userAgent,
@@ -74,7 +85,7 @@ export function SitesLeadForm() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Erro ao enviar.");
       trackLead({ eventId: json._eventId, formSlug: FORM_SLUG });
-      const msg = `Oi! Acabei de preencher o formulário na página da Accyon. Sou ${nome.trim()}, do ${negocio.trim()}. Quero conversar sobre um site para o meu negócio.`;
+      const msg = `Oi! Acabei de preencher o formulário na página da Accyon. Sou ${nome.trim()}, do ${negocio.trim()}. Quero conversar sobre um site para o meu negócio.${pacote ? ` Tenho interesse no ${pacote}.` : ""}`;
       setWaUrl(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`);
     } catch (err) {
       track("form_error", { formSlug: FORM_SLUG });
@@ -134,6 +145,17 @@ export function SitesLeadForm() {
           ))}
         </div>
       </fieldset>
+
+      {pacote && (
+        <p className="flex items-center justify-between gap-3 border border-sinal bg-surface p-4 text-legenda text-ink-2">
+          <span>
+            Pacote de interesse: <strong className="font-medium text-ink">{pacote}</strong>
+          </span>
+          <button type="button" onClick={() => setPacote("")} className="text-sinal underline underline-offset-4">
+            remover
+          </button>
+        </p>
+      )}
 
       {erro && (
         <p role="alert" className="mono text-legenda text-danger">{erro}</p>

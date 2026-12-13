@@ -127,6 +127,7 @@ export default function SitesPage() {
           </div>
           <div className="mx-auto w-[220px] lg:w-full">
             <HeroCelular />
+            <div className="mono mt-6 text-center text-eyebrow uppercase text-ink-2">Exemplos ilustrativos · nomes fictícios</div>
           </div>
         </Container>
       </section>
@@ -159,6 +160,11 @@ export default function SitesPage() {
               <span className="mono text-eyebrow uppercase text-sinal">{n}</span>
               <h3 className="mt-3 text-subtitulo text-ink">{t}</h3>
               <p className="mt-4 text-corpo text-ink-2">{d}</p>
+              <div className="mt-auto pt-6">
+                <a href="#formulario" data-cta={`pacote-${n.slice(-1)}`} data-pacote={`${n}: ${t}`} className={`${CTA} w-full`}>
+                  Quero este pacote
+                </a>
+              </div>
             </div>
           ))}
         </Converge>
@@ -207,6 +213,35 @@ export default function SitesPage() {
       {/* MOTION-040: respiro com ondas atrás da frase */}
       <Ondas frase="feito sob medida." />
 
+      {/* 9. Quem faz (subiu: prova antes da metade da página) */}
+      <Section eyebrow="Quem vai fazer o seu site" title="Oi, eu sou Matheus, da Accyon.">
+        {/* PROVA-010: scanner na foto; o gráfico antes/depois virou linha do tempo (sem número comprovável ainda) */}
+        <AutorCard foto={<span className="p-4 text-center text-legenda"><Pend>[PENDENTE: foto do Matheus]</Pend></span>}>
+          <div className="space-y-4 text-corpo text-ink-2">
+            <p>
+              Trabalhei 5 anos como gestor de automações e analista de dados. Comecei a criar sites para levar a qualquer negócio,
+              de qualquer tamanho, a chance de ter a própria vitrine na internet, com páginas que transformam visita em contato.
+            </p>
+            <p>Não entrego página genérica. Cada site é feito com capricho e pensado para o seu público e o seu nicho.</p>
+            <p>
+              Sou eu quem conversa com você, faz o briefing e acompanha cada etapa. Quando tiver dúvida, você fala direto comigo.
+            </p>
+            <p>
+              <Pend>[PENDENTE: sites já feitos, com link, ou remover esta linha]</Pend>
+            </p>
+          </div>
+          <div className={m.autorLinha} aria-label="Trajetória: 5 anos em automações e dados; hoje, sites sob medida">
+            <span>5 anos</span>
+            <span>Gestor de automações e analista de dados</span>
+            <span className={m.autorOk}>Hoje</span>
+            <span className="text-ink">Sites sob medida, da conversa ao site no ar</span>
+          </div>
+          <a href="#formulario" data-cta="sobre" className={`${CTA} mt-6 w-full sm:w-auto`}>
+            Quero conversar com o Matheus
+          </a>
+        </AutorCard>
+      </Section>
+
       {/* 2. Identificação */}
       <Section surface title="Se alguma dessas cenas é a sua, esta página é para você">
         <ul className="grid gap-px border border-line bg-line md:grid-cols-2">
@@ -251,32 +286,6 @@ export default function SitesPage() {
         <a href="#formulario" data-cta="solucao" className={`${CTA} mt-6`}>
           Quero meu site sob medida
         </a>
-      </Section>
-
-      {/* 9. Quem faz (subiu: prova antes da metade da página) */}
-      <Section eyebrow="Quem vai fazer o seu site" title="Oi, eu sou Matheus, da Accyon.">
-        {/* PROVA-010: scanner na foto; o gráfico antes/depois virou linha do tempo (sem número comprovável ainda) */}
-        <AutorCard foto={<span className="p-4 text-center text-legenda"><Pend>[PENDENTE: foto do Matheus]</Pend></span>}>
-          <div className="space-y-4 text-corpo text-ink-2">
-            <p>
-              Trabalhei 5 anos como gestor de automações e analista de dados. Comecei a criar sites para levar a qualquer negócio,
-              de qualquer tamanho, a chance de ter a própria vitrine na internet, com páginas que transformam visita em contato.
-            </p>
-            <p>Não entrego página genérica. Cada site é feito com capricho e pensado para o seu público e o seu nicho.</p>
-            <p>
-              Sou eu quem conversa com você, faz o briefing e acompanha cada etapa. Quando tiver dúvida, você fala direto comigo.
-            </p>
-            <p>
-              <Pend>[PENDENTE: sites já feitos, com link, ou remover esta linha]</Pend>
-            </p>
-          </div>
-          <div className={m.autorLinha} aria-label="Trajetória: 5 anos em automações e dados; hoje, sites sob medida">
-            <span>5 anos</span>
-            <span>Gestor de automações e analista de dados</span>
-            <span className={m.autorOk}>Hoje</span>
-            <span className="text-ink">Sites sob medida, da conversa ao site no ar</span>
-          </div>
-        </AutorCard>
       </Section>
 
       {/* 5. O que muda */}
