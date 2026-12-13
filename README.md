@@ -27,14 +27,16 @@ Repertório de padrões de páginas de referência (hero, motion, oferta, copy..
 
 ## LP de criação de sites (`/sites`, futuro `sites.accyon.com.br`)
 
-- Página em `app/(sites)/sites/page.tsx`, layout próprio (cabeçalho enxuto, sem menu). `noindex` até o lançamento.
-- `middleware.ts` serve `/sites` na raiz quando o host começa com `sites.`. Falta: domínio na Vercel e CNAME no DNS.
-- Formulário `components/sites/SitesLeadForm.tsx`: 4 campos, grava em `accyon_leads` com `form_slug = "lp-sites"` (sem e-mail; dedup só por WhatsApp) e abre o WhatsApp com mensagem pronta.
-- Copy: `../Estruturação/copy LP sites/copy-lp-sites-accyon.md`. Regra: a página não menciona IA na criação do site nem das imagens.
-- Topo e motions vindos da Biblioteca, em azul Accyon (`components/sites/Motion.tsx` + `sites.module.css`, sem GSAP): HERO-012 (celular girando com a rolagem), MOTION-045 (faixas cruzadas), MOTION-016 (3 pacotes convergindo), MOTION-046 (exato do demo, em azul: 8 etapas desenhadas, "Como o seu site é construído"), CTA-004 em todos os botões (`.brilho`), fonte Inter só nesta LP (layout do grupo `(sites)`), MOTION-014 (campo de pontos atrás do CTA final e formulário), MOTION-040 (ondas atrás de "feito sob medida.", depois do tour), PROVA-010 (card do fundador com scanner; o gráfico antes/depois virou linha do tempo até haver número comprovável com fonte), COMP-017 (checklist em ciclo no passo 6). Telas do celular e do tour: sites de exemplo com nomes fictícios (`components/sites/MockSite.tsx`), marcados como ilustrativos; trocar por prints reais quando houver portfólio.
+- No ar desde 2026-12-13 em https://www.accyon.com.br/sites (`noindex`). Layout próprio em `app/(sites)/layout.tsx` (cabeçalho enxuto, fonte Inter só aqui).
+- `middleware.ts` serve `/sites` na raiz quando o host começa com `sites.`. Domínio `sites.accyon.com.br` já ligado ao projeto `accyon` na Vercel; falta o registro no DNS (Hostinger, nameservers dns-parking.com): `CNAME sites → 9174c1f1cb23ee42.vercel-dns-017.com.`
+- Formulário em pop-up (`components/sites/Popup.tsx` + `SitesLeadForm.tsx`): pacote, nome, Instagram, WhatsApp com DDI e empresa. Grava em `accyon_leads` (`form_slug = "lp-sites"`, `respostas = {instagram, pacote}` validados no servidor) e abre o WhatsApp 5521979700821 com "Oi, Matheus. Quero fechar o pacote ...". Todo botão de conversão é `[data-abre="form"]`; o cartão de pacote manda `data-pacote`.
+- Pacotes: `components/sites/pacotes.tsx` (dados + cartão COMP-017 exato). No celular/tablet viram carrossel de deslizar com encaixe; no computador, 3 lado a lado.
+- Outros pop-ups: "Mais detalhes" (o que vem em todos os pacotes) e "Perguntas frequentes".
+- Depoimentos (PROVA-004, `components/sites/Depoimentos.tsx`): 6 caixas com `[PENDENTE]` visível até chegarem prints reais autorizados (preencher `PRINTS` na página com `src` e legenda).
+- Motions da Biblioteca em azul Accyon (`Motion.tsx` + `sites.module.css`): HERO-012, MOTION-045, MOTION-016, MOTION-046, CTA-004, MOTION-014 ("Por que ter um site" e o fim), MOTION-040, PROVA-010 (foto revelada junto com a linha do scanner), COMP-017.
+- Copy: `../Estruturação/copy LP sites/copy-lp-sites-accyon.md` (defasado em relação à página, que é a versão vigente). Roteiro do vídeo de 1:30: `../Estruturação/copy LP sites/roteiro-video-lp-sites.md`. Regra: a página não menciona IA na criação do site nem das imagens.
 - Lead "Teste LP Sites" no banco é de teste (2026-12-12).
-- Correção de segurança do `/api/leads` (dedup parametrizado, resposta sem dados pessoais) já publicada sozinha em 2026-12-13 (commit `a3608c5` no GitHub). O `main` local ainda tem os commits da LP + as mesmas correções: antes de publicar a LP, rodar `git pull --rebase` (as correções repetidas somem no rebase) e conferir `git log origin/main..HEAD`.
-- Estado (2026-12-13): rodando só local (`npm run dev`, abrir `/sites`), nunca publicada. Pendências: foto do Matheus e sites já feitos (marcados em amarelo na página); número comprovável para a barra do PROVA-010 (opcional); domínio `sites.accyon.com.br` na Vercel + CNAME no DNS; tirar o `noindex` no lançamento; apagar o lead de teste (só com ordem).
+- Pendências: CNAME no DNS; prints dos depoimentos; vídeo (seção entra depois dos pacotes quando gravado); tirar o `noindex` no lançamento; apagar o lead de teste (só com ordem).
 
 ## Documentação de referência
 
