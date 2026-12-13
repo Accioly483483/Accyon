@@ -150,7 +150,7 @@ export default function SitesPage() {
       </section>
 
       {/* MOTION-040: respiro com ondas atrás da frase */}
-      <Ondas frase="Seu negócio em uma vitrine, onde pode ser visto mais fácil." />
+      <Ondas frase="A vitrine do seu negócio, onde pode ser visto mais fácil." />
 
       {/* Quem faz (PROVA-010: scanner na foto; linha do tempo no lugar do gráfico, sem número comprovável ainda) */}
       <Section eyebrow="Quem vai fazer o seu site" title="Oi, eu sou Matheus, fundador da Accyon.">
