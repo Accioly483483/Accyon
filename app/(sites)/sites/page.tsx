@@ -175,11 +175,11 @@ export default function SitesPage() {
               Sou eu quem conversa com você, faz o briefing e acompanha cada etapa. Quando tiver dúvida, você fala direto comigo.
             </p>
           </div>
-          <div className={m.autorLinha} aria-label="Trajetória: 5 anos em automações e dados; hoje, sites sob medida">
+          <div className={m.autorLinha} aria-label="Trajetória: 5 anos em automações e dados; hoje, criador de infoprodutos, sites sob medida e gestor de automações">
             <span>5 anos</span>
             <span>Gestor de automações e analista de dados</span>
             <span className={m.autorOk}>Hoje</span>
-            <span className="text-ink">Sites sob medida, da conversa ao site no ar</span>
+            <span className="text-ink">Criador de Infoprodutos, Sites sob medida e Gestor de Automações.</span>
           </div>
           <button type="button" data-abre="form" data-cta="sobre" className={`${CTA} mt-6 w-full sm:w-auto`}>
             Quero conversar com o Matheus
