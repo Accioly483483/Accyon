@@ -25,9 +25,9 @@ export default function SitesLayout({ children }: { children: React.ReactNode })
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/accyon-lockup.png" alt="Accyon" className="h-6 w-auto md:h-7" />
           </Link>
-          <a href="#formulario" data-cta="topo" className={`${m.brilho} !hidden md:!inline-flex`}>
+          <button type="button" data-abre="form" data-cta="topo" className={`${m.brilho} !hidden md:!inline-flex`}>
             Quero conversar sobre meu site
-          </a>
+          </button>
         </div>
       </header>
       <main id="topo">{children}</main>

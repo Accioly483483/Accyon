@@ -53,9 +53,14 @@ export async function POST(request: NextRequest) {
   if (whatsapp.length < 10 || whatsapp.length > 13)
     return bad("WhatsApp inválido (DDD + número).");
   if (!empresa) return bad(lpSites ? "Informe o seu negócio." : "Informe a empresa.");
+  let respostasLp: Record<string, string> = {};
   if (lpSites) {
-    const temSite = String(respostas.tem_site ?? "").trim();
-    if (!temSite) return bad("Informe se você tem site.");
+    // Só os campos conhecidos da LP (nada de objeto livre vindo do navegador).
+    const instagram = String(respostas.instagram ?? "").trim().slice(0, 60);
+    const pacote = String(respostas.pacote ?? "");
+    if (!instagram || instagram === "@") return bad("Informe seu Instagram.");
+    if (!["site", "painel", "ensaio"].includes(pacote)) return bad("Escolha um pacote.");
+    respostasLp = { instagram, pacote };
     servicos.splice(0, servicos.length, "Criação de sites, páginas e Bio (Instagram)");
   }
   if (servicos.length === 0) return bad("Selecione ao menos um serviço.");
@@ -82,7 +87,7 @@ export async function POST(request: NextRequest) {
       whatsapp,
       empresa,
       servicos,
-      respostas: lpSites ? respostas : { ...respostas, melhoria },
+      respostas: lpSites ? respostasLp : { ...respostas, melhoria },
       utms,
       metadata,
     });
