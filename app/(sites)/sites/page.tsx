@@ -9,6 +9,7 @@ import { BarraFixa } from "@/components/sites/BarraFixa";
 import { Popup } from "@/components/sites/Popup";
 import { PACOTES, CartaoPacote } from "@/components/sites/pacotes";
 import { Depoimentos, type Print } from "@/components/sites/Depoimentos";
+import { VideoPacotes } from "@/components/sites/VideoPacotes";
 import { HeroCelular, Converge, Tour3D, CampoPontos, AutorCard, Ondas } from "@/components/sites/Motion";
 import m from "@/components/sites/sites.module.css";
 
@@ -124,6 +125,16 @@ export default function SitesPage() {
           </div>
         ))}
       </div>
+
+      {/* Vídeo do Matheus explicando os pacotes; botão aparece no fim, como ele pede no vídeo */}
+      <Section>
+        {/* título centralizado com o vídeo vertical (o Section alinha à esquerda) */}
+        <div className="mx-auto mb-8 max-w-measure text-center md:mb-10">
+          <h2 className="text-titulo font-medium text-ink">Os 3 pacotes, em 1 minuto</h2>
+          <p className="mt-4 text-corpo text-ink-2">Aperte o play: eu explico o que cada pacote entrega.</p>
+        </div>
+        <VideoPacotes botaoClassName={CTA} />
+      </Section>
 
       {/* Pacotes (MOTION-016: cards convergem) + "mais detalhes" em pop-up */}
       <Section className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
