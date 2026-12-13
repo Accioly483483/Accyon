@@ -170,7 +170,7 @@ export default function SitesPage() {
               Trabalhei 5 anos como Gestor de Automações e Analista de Dados. Criar sites me permite dar a qualquer negócio, de
               qualquer tamanho, a chance de ser visto na internet.
             </p>
-            <p>Cada site é feito com muito capricho e pensado para o seu público, produto e nicho.</p>
+            <p>Cada site é feito com muito capricho, pensando em seu público, produto e nicho.</p>
             <p>
               Sou eu quem conversa com você, faz o briefing e acompanha cada etapa. Quando tiver dúvida, você fala direto comigo.
             </p>
