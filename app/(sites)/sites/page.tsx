@@ -136,12 +136,13 @@ export default function SitesPage() {
 
       {/* Pacotes (MOTION-016: cards convergem) + "mais detalhes" em pop-up */}
       <Section className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
-        {/* COMP-017 exato (k-card, k-badge, cena 16:9). No celular, a mesma grade de 3 é reduzida para caber. */}
-        <Converge escala={960} className={m.pacGrade}>
+        {/* COMP-017 exato (k-card, k-badge, cena 16:9). Abaixo de 1024px vira carrossel de deslizar com encaixe. */}
+        <Converge className={m.pacGrade}>
           {PACOTES.map((p) => (
             <CartaoPacote key={p[3]} p={p} />
           ))}
         </Converge>
+        <p className="mono mt-3 text-center text-eyebrow uppercase text-ink-2 lg:hidden">Deslize para ver os 3 pacotes →</p>
         <div className="mt-8 text-center">
           <button type="button" data-abre="detalhes" data-cta="mais-detalhes" className={CTA}>
             Mais detalhes
