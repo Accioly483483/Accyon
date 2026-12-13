@@ -7,6 +7,7 @@ import { Reveal } from "@/components/Reveal";
 import { SitesLeadForm } from "@/components/sites/SitesLeadForm";
 import { BarraFixa } from "@/components/sites/BarraFixa";
 import { Popup } from "@/components/sites/Popup";
+import { Depoimentos, type Print } from "@/components/sites/Depoimentos";
 import { HeroCelular, Converge, Tour3D, CampoPontos, AutorCard, Ondas } from "@/components/sites/Motion";
 import m from "@/components/sites/sites.module.css";
 
@@ -32,6 +33,9 @@ const MONTA: Record<string, string[]> = {
   painel: ["Tudo do Pacote 1", "Painel de contatos", "Cada pedido registrado"],
   ensaio: ["Site + painel", "Ensaio fotográfico", "10 imagens para as redes"],
 };
+
+/* PROVA-004: só prints reais, com autorização. Sem src, a caixa mostra [PENDENTE]. */
+const PRINTS: Print[] = Array.from({ length: 6 }, () => ({ legenda: "[PENDENTE: nome · cidade · mês]" }));
 
 const PACOTES: [string, string, string, string][] = [
   ["Pacote 1", "Site", "Pensado sob medida, com tudo o que você deseja apresentar: seções, copies, imagens, movimento, SEO e GEO, chamadas para ação direto para o WhatsApp.", "site"],
@@ -267,8 +271,10 @@ export default function SitesPage() {
         </dl>
       </Section>
 
-      {/* Depoimentos: escondido até haver depoimentos reais autorizados */}
-      <section hidden aria-label="O que dizem os clientes" />
+      {/* Depoimentos (PROVA-004): caixas prontas, aguardando prints reais autorizados */}
+      <Section title="Mensagens de quem já tem o site no ar" intro="Toque em uma mensagem para ampliar.">
+        <Depoimentos prints={PRINTS} />
+      </Section>
 
       {/* FAQ em pop-up */}
       <Section compact>
