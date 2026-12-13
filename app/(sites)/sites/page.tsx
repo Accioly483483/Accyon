@@ -62,15 +62,6 @@ const PORQUE = [
   "Elo entre seu Instagram e WhatsApp",
 ];
 
-const SOLUCOES: [string, string][] = [
-  ["Não tem site?", "Você passa a ter um endereço seu, para colocar no cartão, na bio do Instagram e na assinatura do e-mail."],
-  ["Tem um site que não passa confiança?", "O novo é feito para abrir bem no celular e mostrar seus dados atualizados."],
-  ["Depende do Instagram?", "O site vira o destino do link da bio e de quem te procura no Google. O Instagram continua, só que deixa de ser a única porta."],
-  ["Não aparece no Google?", "O site é construído com o que o Google precisa para entender o que você faz e onde você atende."],
-  ["Falta uma vitrine?", "Cada serviço ganha seu espaço, com explicação, fotos e o caminho para pedir."],
-  ["Não tem onde se apresentar?", "Quando pedirem \"me manda o site\", você manda um link que fala por você."],
-];
-
 const FAQ: [string, string][] = [
   ["Quanto custa?", "Depende do pacote que você escolher. Eu passo o valor na primeira conversa, depois de entender o seu negócio. O preço é fixo: o que for combinado é o que você paga, à vista ou parcelado em até 3x."],
   ["Quanto tempo leva?", "7 dias, contando a partir do briefing respondido."],
@@ -208,27 +199,6 @@ export default function SitesPage() {
             </Reveal>
           ))}
         </ul>
-      </Section>
-
-      {/* Solução */}
-      <Section
-        title="O que você recebe: um endereço próprio na internet que trabalha por você"
-        intro="Eu crio um site do zero para o seu negócio. Veja como ele resolve o que costuma travar quem ainda não tem um bom site."
-      >
-        <dl className="grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
-          {SOLUCOES.map(([t, d]) => (
-            <Reveal key={t} className="bg-surface p-6">
-              <dt className="text-corpo font-medium text-sinal">{t}</dt>
-              <dd className="mt-2 text-corpo text-ink-2">{d}</dd>
-            </Reveal>
-          ))}
-        </dl>
-        <p className="mt-8 max-w-measure text-corpo text-ink">
-          Em todas as partes do site, o visitante encontra um jeito de chamar você no WhatsApp sem procurar.
-        </p>
-        <button type="button" data-abre="form" data-cta="solucao" className={`${CTA} mt-6`}>
-          Quero meu site sob medida
-        </button>
       </Section>
 
       {/* Depoimentos (PROVA-015): esteira com prints reais autorizados */}
