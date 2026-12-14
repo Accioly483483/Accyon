@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import m from "@/components/sites/sites.module.css";
+import { ForaDaExperiencia } from "@/components/sites/ForaDaExperiencia";
 
 /* LP de criação de sites (sites.accyon.com.br). Layout próprio: cabeçalho enxuto,
    sem o menu do site principal, um só CTA. O middleware serve esta rota no subdomínio.
@@ -19,6 +20,7 @@ export default function SitesLayout({ children }: { children: React.ReactNode })
       className={`${inter.variable} font-display`}
       style={{ "--font-mono": "var(--font-display)" } as React.CSSProperties}
     >
+      <ForaDaExperiencia>
       <header className="border-b border-line">
         <div className="container-accyon flex h-16 items-center justify-between md:h-20">
           <Link href="#topo" className="flex items-center" aria-label="Accyon, início">
@@ -30,7 +32,9 @@ export default function SitesLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
       </header>
+      </ForaDaExperiencia>
       <main id="topo">{children}</main>
+      <ForaDaExperiencia>
       <footer className="border-t border-line py-8">
         <div className="container-accyon flex flex-col gap-2 text-legenda text-ink-2 md:flex-row md:justify-between">
           <span>Accyon · Criação de sites sob medida</span>
@@ -42,6 +46,7 @@ export default function SitesLayout({ children }: { children: React.ReactNode })
           </a>
         </div>
       </footer>
+      </ForaDaExperiencia>
     </div>
   );
 }

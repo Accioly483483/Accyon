@@ -209,9 +209,14 @@
   width: 100%;
   grid-template-columns: 1fr 1fr;
 }
-/* foco no movimento: a foto ocupa a altura inteira da tela presa */
+/* foco no movimento: a foto passa da altura da tela; o corte cai no fundo escuro de cima
+   (a pessoa fica entre 14% e 97% da altura da foto, então sobe 7% para manter os pés à vista) */
+.trilho .foto {
+  min-width: 0; /* a foto transborda a coluna sem roubar largura do texto */
+}
 .trilho .quadros {
-  height: 100svh;
+  height: 122svh;
+  translate: 0 -7svh;
 }
 
 .foto {
@@ -224,6 +229,13 @@
   position: relative;
   height: min(78svh, 720px);
   aspect-ratio: 768 / 1376;
+  /* integração com o fundo, passo 1: só as bordas do retângulo esmaecem; a pessoa fica intacta */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(transparent, #000 4%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(transparent, #000 4%, #000 90%, transparent);
+  mask-composite: intersect;
 }
 .quadros img {
   position: absolute;
@@ -265,8 +277,17 @@
     min-height: 0;
     align-self: stretch;
   }
+  /* foto maior que o espaço: cresce para cima, por trás do texto (o topo dela é fundo escuro) */
+  .trilho .foto {
+    align-items: flex-end;
+  }
   .trilho .quadros {
-    height: 100%;
+    height: 118%;
+    translate: none;
+  }
+  .trilho .grade > div:first-child {
+    position: relative;
+    z-index: 1;
   }
   .trilho .hb {
     padding-top: 20px;
