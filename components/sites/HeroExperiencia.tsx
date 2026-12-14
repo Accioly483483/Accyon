@@ -1,23 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import h from "./hero-exp.module.css";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, número na etiqueta que sobe de 0, 3 garantias, botão com reflexo
-   e foto com máscara elíptica que flutua e inclina com o mouse. Textos são dados reais da LP. */
+   e, no lugar da foto, um scroll 3D: o hero fica preso e cada trecho de rolagem troca um quadro
+   do gesto "vem cá" (fotos move 1 a 4, na ordem 1-2-3-4-2-3-4). Textos são dados reais da LP. */
 
 const ANTES = ["Seu", "site", "no", "ar", "em"];
 const DIAS = 7; // prazo real (a partir do briefing respondido)
 
 const GARANTIAS = ["Preço fixo", "2 rodadas de ajuste", "Hospedagem inclusa"];
 
+// move 5, 6 e 7 são cópias idênticas de 2, 3 e 4: só 4 arquivos, a sequência repete (decisão do Matheus).
+const SEQ = [1, 2, 3, 4, 2, 3, 4];
+const PASSO = 38; // svh de rolagem por quadro
 export function HeroExperiencia() {
   const raiz = useRef<HTMLElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+  const trilho = useRef<HTMLDivElement>(null);
   const foto = useRef<HTMLElement>(null);
   const [vivo, setVivo] = useState(false);
+  const [q, setQ] = useState(0); // quadro atual (0..6)
   const [n, setN] = useState(DIAS); // sem JS / sem movimento: valor final já no texto
 
   useEffect(() => {
@@ -111,23 +116,23 @@ export function HeroExperiencia() {
     });
     io.observe(el);
 
-    // Foto inclina com o mouse (só ponteiro fino).
+    // Scroll 3D: progresso do trilho (0..1) vira quadro e giro em profundidade.
+    const tr = trilho.current!;
     const f = foto.current!;
-    const img = f.querySelector("img")!;
-    const move = (e: PointerEvent) => {
-      const r = f.getBoundingClientRect();
-      img.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 7 + "deg");
-      img.style.setProperty("--rx", -((e.clientY - r.top) / r.height - 0.5) * 5 + "deg");
+    let rafS = 0;
+    const rola = () => {
+      rafS = 0;
+      const r = tr.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight || 1)));
+      f.style.setProperty("--p", p.toFixed(4));
+      setQ(Math.min(SEQ.length - 1, Math.floor(p * SEQ.length)));
     };
-    const sai = () => {
-      img.style.setProperty("--ry", "0deg");
-      img.style.setProperty("--rx", "0deg");
+    const pede = () => {
+      if (!rafS) rafS = requestAnimationFrame(rola);
     };
-    const fino = matchMedia("(pointer: fine)").matches;
-    if (fino) {
-      f.addEventListener("pointermove", move);
-      f.addEventListener("pointerleave", sai);
-    }
+    rola();
+    addEventListener("scroll", pede, { passive: true });
+    addEventListener("resize", pede);
 
     return () => {
       clearTimeout(tN);
@@ -136,15 +141,15 @@ export function HeroExperiencia() {
       io.disconnect();
       removeEventListener("resize", ajusta);
       document.removeEventListener("visibilitychange", roda);
-      if (fino) {
-        f.removeEventListener("pointermove", move);
-        f.removeEventListener("pointerleave", sai);
-      }
+      cancelAnimationFrame(rafS);
+      removeEventListener("scroll", pede);
+      removeEventListener("resize", pede);
     };
   }, []);
 
   let i = 0;
   return (
+    <div ref={trilho} className={vivo ? h.trilho : ""} style={vivo ? ({ "--n": SEQ.length - 1, "--passo": PASSO + "svh" } as React.CSSProperties) : undefined}>
     <section ref={raiz} className={`${h.hb} ${vivo ? h.vivo : ""}`}>
       <canvas ref={cv} className={h.fx} aria-hidden />
       <div className={h.chao} aria-hidden />
@@ -178,10 +183,24 @@ export function HeroExperiencia() {
           </button>
         </div>
         <figure ref={foto} className={h.foto}>
-          <i className={h.halo} aria-hidden />
-          <Image src="/sites/matheus.jpg" alt="Matheus, fundador da Accyon" width={1024} height={1024} priority sizes="(max-width: 899px) 92vw, 520px" />
+          <div className={h.quadros}>
+            {[1, 2, 3, 4].map((k) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={k}
+                src={`/sites/experiencia/move-${k}.webp`}
+                alt={k === 1 ? "Matheus, fundador da Accyon, sentado, chamando com a mão" : ""}
+                aria-hidden={k !== 1 || undefined}
+                width={768}
+                height={1376}
+                fetchPriority={k === 1 ? "high" : "auto"}
+                data-on={SEQ[q] === k || undefined}
+              />
+            ))}
+          </div>
         </figure>
       </div>
     </section>
+    </div>
   );
 }
