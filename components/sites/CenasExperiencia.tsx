@@ -144,11 +144,11 @@ export function Painel({ on, carrega }: { on: boolean; carrega: boolean }) {
 /* HERO-011 (Biblioteca): pilha de cartas 9:16 que perde uma carta de cada vez (jogada para os
    lados), e as que sobram, junto com as descartadas, viram um anel elíptico que gira em volta da
    frase central. Medidas da ficha; o progresso (0..1) vem de fora em prog.current[indice].
-   Ordem: 1, 3, 2 e 9 saem primeiro (escolha do Matheus); depois 4, 5, 6, 7, 8 e 2 de novo
-   (a carta 10 foi trocada pela 2, pedido do Matheus).
+   Ordem: 1, 3, 10 e 9 saem primeiro (escolha do Matheus; a 10 entrou no lugar da 2);
+   depois 4, 5, 6, 7, 8 e 2.
    Frases: "Suas imagens geradas" sozinha antes da 1ª foto; com o anel girando, "para todos os
    nichos" e, na segunda metade do giro, "e todos os públicos.". */
-const CARTAS = [1, 3, 2, 9, 4, 5, 6, 7, 8, 2];
+const CARTAS = [1, 3, 10, 9, 4, 5, 6, 7, 8, 2];
 const INTRO = 1; // fase extra no começo: só a frase de abertura
 const OUTRO = 1; // fase extra no fim: as cartas se espalham para fora e a tela fica vazia
 const FASES = INTRO + 6.6 + OUTRO;
