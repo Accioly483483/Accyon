@@ -31,7 +31,7 @@ const ORDEM_PROSPECCAO = [
   "Negócio", "Nicho", "Cidade", "Bairro", "O que vi",
   "Necessidade (0-5)", "Pagar (0-3)", "Contato (0-2)", "Nota (0-10)", "Pacote sugerido",
   "Canal recomendado", "Antes de entrar em contato", "Mensagem de abertura",
-  "Instagram", "E-mail", "Canais e fontes", "Última avaliação no Google",
+  "Site", "Instagram", "E-mail", "Canais e fontes", "Última avaliação no Google",
   "Conselho / regra de publicidade", "Pendências", "Como capturei", "Rodada", "Briefing (arquivo)",
 ];
 const ordem = (k: string) => {
@@ -73,6 +73,20 @@ const isIntl = (d: string) => String(d ?? "").trim().startsWith("+");
 export const waHref = (d: string) => {
   const n = String(d ?? "").replace(/\D/g, "");
   return `https://wa.me/${isIntl(d) || n.length > 11 ? n : "55" + n}`;
+};
+
+// Prospecção grava Instagram como link ou "@perfil (... seguidores): resumo"; aqui sai só o perfil.
+export const igPerfil = (raw: unknown) => {
+  const t = String(raw ?? "");
+  const m = t.match(/instagram\.com\/([A-Za-z0-9._]+)/i) ?? t.match(/@([A-Za-z0-9._]+)/);
+  return m ? m[1].replace(/\.$/, "") : "";
+};
+
+// Campo "Site": endereço ou texto ("sem site", "x.com.br (fora do ar)"). Devolve o primeiro domínio.
+export const siteHref = (raw: unknown) => {
+  const m = String(raw ?? "").match(/(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s)]*)?/i);
+  if (!m) return "";
+  return /^https?:\/\//i.test(m[0]) ? m[0] : `https://${m[0]}`;
 };
 
 export const fmtPhone = (d: string) => {
@@ -480,8 +494,11 @@ export function TechModal({
   const m = (lead.metadata ?? {}) as Record<string, string>;
   const utms = Object.entries(lead.utms ?? {});
   const briefing = String((lead.respostas ?? {})["Briefing"] ?? "").trim();
+  const site = String((lead.respostas ?? {})["Site"] ?? "").trim();
+  const ig = igPerfil((lead.respostas ?? {})["Instagram"]);
+  const igTexto = String((lead.respostas ?? {})["Instagram"] ?? "").trim();
   const respostas = Object.entries(lead.respostas ?? {})
-    .filter(([k, v]) => k !== "Briefing" && String(v ?? "").trim() !== "")
+    .filter(([k, v]) => k !== "Briefing" && k !== "Site" && String(v ?? "").trim() !== "")
     .sort(([a], [b]) => ordem(a) - ordem(b));
 
   return (
@@ -531,6 +548,28 @@ export function TechModal({
             <a href={`mailto:${lead.email}`} className="break-all text-[var(--sinal)] hover:underline">
               {lead.email}
             </a>
+          </Field>
+          <Field label="Site">
+            {site ? (
+              siteHref(site) ? (
+                <a href={siteHref(site)} target="_blank" rel="noopener noreferrer" className="break-all text-[var(--sinal)] hover:underline">
+                  {site}
+                </a>
+              ) : (
+                site
+              )
+            ) : (
+              "—"
+            )}
+          </Field>
+          <Field label="Instagram">
+            {ig ? (
+              <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener noreferrer" className="text-[var(--sinal)] hover:underline">
+                @{ig}
+              </a>
+            ) : (
+              <span className="text-[var(--ink-3)]">{igTexto || "—"}</span>
+            )}
           </Field>
           <Field label="Empresa">{lead.empresa}</Field>
           <Field label="Origem">{lead.form_slug}</Field>
