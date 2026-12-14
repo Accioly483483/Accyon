@@ -137,7 +137,7 @@ export default function SitesPage() {
       </Section>
 
       {/* Pacotes (MOTION-016: cards convergem) + "mais detalhes" em pop-up */}
-      <Section className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
+      <Section id="pacotes" className="overflow-x-clip" title="Escolha o seu pacote" intro="Três pacotes, todos com preço fixo e entrega em 7 dias.">
         {/* COMP-017 exato (k-card, k-badge, cena 16:9). Abaixo de 1024px vira carrossel de deslizar com encaixe. */}
         <Converge className={m.pacGrade}>
           {PACOTES.map((p) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Caveat } from "next/font/google";
 import h from "./hero-exp.module.css";
 
@@ -150,7 +150,8 @@ export function Painel({ on, carrega }: { on: boolean; carrega: boolean }) {
    nichos" e, na segunda metade do giro, "e todos os públicos.". */
 const CARTAS = [1, 3, 2, 9, 4, 5, 6, 7, 8, 2];
 const INTRO = 1; // fase extra no começo: só a frase de abertura
-const FASES = 6.6 + INTRO;
+const OUTRO = 1; // fase extra no fim: as cartas se espalham para fora e a tela fica vazia
+const FASES = INTRO + 6.6 + OUTRO;
 const ss = (t: number) => ((t = Math.max(0, Math.min(1, t))), t * t * (3 - 2 * t));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const DY = [0, 15, 32, 48.5, 68.5, 86];
@@ -183,7 +184,8 @@ export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]
       cartas.forEach((c) => (c.style.visibility = ent > 0.001 ? "visible" : "hidden"));
       const fora = Math.min(4, Math.max(0, P - 0.35) / 0.6); // 4 cartas descartadas
       const anel = ss((P - 2.8) / 1.2),
-        giro = ss((P - 4) / (FASES - 4)) * ((Math.PI * 5) / 6);
+        giro = ss((P - 4) / 2.6) * ((Math.PI * 5) / 6),
+        esp = ss((P - 6.6) / OUTRO); // espalhar
       cartas.forEach((c, i) => {
         let x = 0,
           y: number,
@@ -215,14 +217,20 @@ export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]
         e = mix(e, (96 * s) / cw, anel);
         rot = mix(rot, 0, anel);
         op = mix(op, 1, anel);
+        // espalhar: cada carta segue a direção dela no anel até sair da tela
+        x *= 1 + esp * 2.6;
+        y *= 1 + esp * 2.6;
+        e *= 1 + esp * 0.6;
+        rot += esp * (i % 2 ? 14 : -14);
+        op *= 1 - ss((esp - 0.45) / 0.55);
         c.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotate(${rot}deg) scale(${e})`;
         c.style.opacity = String(op * ent);
         c.style.zIndex = String(20 - i);
       });
       centro.style.setProperty("--s", String(s));
       // frases do giro: troca na metade (fade e escala .72 -> 1, como na ficha)
-      const cv = ss((anel - 0.65) / 0.35);
-      const q = Math.max(0, (P - 4) / (FASES - INTRO - 4)) * giram.length,
+      const cv = ss((anel - 0.65) / 0.35) * (1 - ss(esp / 0.5));
+      const q = Math.max(0, (P - 4) / 2.6) * giram.length,
         atual = Math.min(giram.length - 1, Math.floor(q)),
         f = q - Math.floor(q);
       giram.forEach((g, k) => {
@@ -279,6 +287,65 @@ export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]
           </span>
         </h2>
       </div>
+    </div>
+  );
+}
+
+/* CTA-005 (Biblioteca) em azul: botão dentro de uma pílula com contorno tracejado que anda em
+   volta dele. Fecha a experiência e leva para "Escolha o seu pacote" na LP. */
+export function Fim({ on }: { on: boolean }) {
+  const anel = useRef<HTMLSpanElement>(null);
+  const [href, setHref] = useState("/sites#pacotes");
+  useEffect(() => {
+    // no subdomínio a LP é a raiz; no www e no local fica em /sites
+    if (location.hostname.startsWith("sites.")) setHref("/#pacotes");
+  }, []);
+  useEffect(() => {
+    const el = anel.current!;
+    const rect = el.querySelector("rect")!;
+    const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let marcha: Animation | null = null;
+    const desenha = () => {
+      const w = el.offsetWidth,
+        hh = el.offsetHeight,
+        sw = innerWidth < 768 ? 1.7 : 2;
+      if (!w) return;
+      rect.parentElement!.setAttribute("viewBox", `0 0 ${w} ${hh}`);
+      const rw = w - sw,
+        rh = hh - sw;
+      Object.entries({ x: sw / 2, y: sw / 2, width: rw, height: rh, rx: rh / 2, ry: rh / 2 }).forEach(([k, v]) =>
+        rect.setAttribute(k, String(v)),
+      );
+      rect.style.strokeWidth = String(sw);
+      const P = 2 * (rw - rh) + Math.PI * rh,
+        per = P / Math.max(16, Math.round(P / (innerWidth < 768 ? 11 : 13)));
+      rect.style.strokeDasharray = `${per * 0.46} ${per * 0.54}`;
+      marcha?.cancel();
+      if (!RM) marcha = rect.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -per }], { duration: 1600, iterations: Infinity });
+    };
+    const rapido = () => marcha?.updatePlaybackRate(2.6);
+    const normal = () => marcha?.updatePlaybackRate(1);
+    el.addEventListener("mouseenter", rapido);
+    el.addEventListener("mouseleave", normal);
+    const ro = new ResizeObserver(desenha);
+    ro.observe(el);
+    return () => {
+      marcha?.cancel();
+      ro.disconnect();
+      el.removeEventListener("mouseenter", rapido);
+      el.removeEventListener("mouseleave", normal);
+    };
+  }, []);
+  return (
+    <div className={`${h.cena} ${h.fim}`} data-on={on || undefined}>
+      <span ref={anel} className={h.anel}>
+        <svg className={h.anelSvg} aria-hidden>
+          <rect />
+        </svg>
+        <a href={href} className={h.btn} data-cta="experiencia-fechar" tabIndex={on ? 0 : -1}>
+          Fechar a experiência
+        </a>
+      </span>
     </div>
   );
 }

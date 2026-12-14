@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import h from "./hero-exp.module.css";
 import { EspiralCards } from "./EspiralCards";
-import { Anotacoes, Cartas, Frase, Painel } from "./CenasExperiencia";
+import { Anotacoes, Cartas, Fim, Frase, Painel } from "./CenasExperiencia";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, botão com reflexo e, no lugar da foto, uma sequência no scroll: o hero
@@ -30,7 +30,8 @@ const CENAS: [number, number][] = [
   [150, 4300], // 2 anotações à mão (coreografia ~3,4 s + leitura)
   [120, 2600], // 3 frase "Seu painel junto de seu Site."
   [200, 9000], // 4 vídeo do painel (8 s; o "Iniciar" espera o vídeo terminar)
-  [560, 9500], // 5 cartas: frase de abertura, pilha se desfaz e vira anel em volta das frases (HERO-011)
+  [640, 10800], // 5 cartas: abertura, pilha se desfaz, anel com as frases, cartas se espalham (HERO-011)
+  [140, 2200], // 6 tela vazia e o botão final "Fechar a experiência" (CTA-005)
 ];
 const HERO = (ETAPAS - 1) * PASSO; // svh das etapas do hero
 const TOTAL = HERO + CENAS.reduce((a, [v]) => a + v, 0);
@@ -45,6 +46,7 @@ export function HeroExperiencia() {
   const [anot, setAnot] = useState(false);
   const [painel, setPainel] = useState(false);
   const [carrega, setCarrega] = useState(false);
+  const [fim, setFim] = useState(false);
   const [q, setQ] = useState(0); // etapa atual (0..6 quadros, 7 sem pessoa, 8 sem palavras)
 
   useEffect(() => {
@@ -127,7 +129,8 @@ export function HeroExperiencia() {
 
     // Estado das cenas a partir do progresso (rolagem ou "Iniciar").
     const aplica = () => {
-      const [, , an, fr, pa, ca] = prog.current;
+      const [, , an, fr, pa, ca, fi] = prog.current;
+      setFim(fi > 0.4); // antes disso, a tela fica vazia
       setAnot(an > 0.02 && fr < 0.12);
       setCarrega(fr > 0);
       setPainel(pa > 0.15 && ca < 0.03); // sai quando as cartas começam
@@ -179,7 +182,7 @@ export function HeroExperiencia() {
     if (!vivo) {
       prog.current = CENAS.map(() => 1);
       setQ(ETAPAS - 1);
-      setPainel(true);
+      setFim(true);
       return;
     }
     const tr = trilho.current!;
@@ -227,6 +230,7 @@ export function HeroExperiencia() {
       <Frase />
       <Painel on={painel} carrega={carrega} />
       <Cartas prog={prog} indice={5} />
+      <Fim on={fim} />
       <div className={`container-accyon ${h.grade}`}>
         <div>
           <span className={h.selo} style={{ "--i": 0 } as React.CSSProperties}>
