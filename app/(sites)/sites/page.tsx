@@ -78,17 +78,18 @@ const FAQ: [string, string][] = [
 export default function SitesPage() {
   return (
     <>
-      {/* 1. Topo (HERO-012: celular com telas de exemplo + auroras azuis) */}
+      {/* 1. Topo: no computador, HERO-012 (celular com telas de exemplo); no celular, vídeo 1214 de fundo */}
       <section className={`${m.hero} pb-24 pt-12 md:pb-32 md:pt-20`}>
         <Container className="grid items-center gap-12 lg:grid-cols-[1.25fr_.75fr] lg:gap-14">
           <div className="max-w-[46rem]">
             <Eyebrow>Criação de sites sob medida</Eyebrow>
             <h1 className="mt-5 text-[clamp(2rem,6vw,3.75rem)] font-medium leading-[1.05] tracking-[-0.03em] text-ink">
-              Quando alguém procura o que você faz no Google, encontra você ou outra pessoa?
+              Quando pesquisam o seu serviço no Google, encontra você ou seus concorrentes?
             </h1>
             <p className="mt-6 max-w-measure text-corpo text-ink-2">
-              Sites sob medida para negócios de qualquer tamanho. Pensado para aparecer no Google, na sua Bio do Instagram e
-              levar quem visita até o seu WhatsApp.
+              Me diz, como seu futuro cliente sabe o trabalho que você faz?
+              <br />
+              Criação de sites sob medida para negócios de qualquer tamanho.
             </p>
             <div id="cta-dobra" className="mt-8">
               <button type="button" data-abre="form" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
@@ -99,9 +100,15 @@ export default function SitesPage() {
               </p>
             </div>
           </div>
-          <div className="mx-auto w-[220px] lg:w-full">
+          <div className="hidden lg:block lg:w-full">
             <HeroCelular />
             <div className="mono mt-6 text-center text-eyebrow uppercase text-ink-2">Exemplos ilustrativos · nomes fictícios</div>
+          </div>
+          <div className={m.heroVideo}>
+            {/* source com media: no computador nenhum source vale e o vídeo nem é baixado */}
+            <video poster="/sites/hero/busca.jpg" autoPlay muted loop playsInline aria-hidden>
+              <source src="/sites/hero/busca.mp4" type="video/mp4" media="(max-width: 1023px)" />
+            </video>
           </div>
         </Container>
       </section>
