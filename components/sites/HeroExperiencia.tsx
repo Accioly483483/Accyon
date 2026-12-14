@@ -4,44 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import h from "./hero-exp.module.css";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
-   título palavra a palavra, número na etiqueta que sobe de 0, 3 garantias, botão com reflexo
-   e, no lugar da foto, uma sequência no scroll: o hero fica preso e cada trecho de rolagem troca um quadro
-   do gesto "vem cá" (fotos x move 1 a 7). Textos são dados reais da LP. */
+   título palavra a palavra, botão com reflexo e, no lugar da foto, uma sequência no scroll: o hero
+   fica preso e cada trecho de rolagem troca um quadro do gesto "vem cá" (fotos x move 1 a 7).
+   Depois do último quadro: a pessoa sai, depois as palavras saem (próxima animação vem em seguida).
+   O botão "Iniciar" toca a mesma sequência sozinho, rolando a página. */
 
-const ANTES = ["Seu", "site", "no", "ar", "em"];
-const DIAS = 7; // prazo real (a partir do briefing respondido)
-
-const GARANTIAS = ["Preço fixo", "2 rodadas de ajuste", "Hospedagem inclusa"];
+const ANTES = ["Sua", "experiência", "começa"];
 
 // Fotos "x move 1" a "x move 7" (imagens/): x1 = move 1; x2, x4, x6 = move 2; x3, x5, x7 = move 4
 // (idênticas byte a byte). Só 3 arquivos, a sequência alterna o gesto.
 const ARQS = [1, 2, 4];
 const SEQ = [1, 2, 4, 2, 4, 2, 4];
-const PASSO = 38; // svh de rolagem por quadro
+const SAI_FOTO = SEQ.length; // etapa em que a pessoa sai
+const SAI_TEXTO = SEQ.length + 1; // etapa em que as palavras saem
+const ETAPAS = SEQ.length + 2;
+const PASSO = 38; // svh de rolagem por etapa
+const MS_ETAPA = 320; // ritmo do "Iniciar"
 export function HeroExperiencia() {
   const raiz = useRef<HTMLElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const trilho = useRef<HTMLDivElement>(null);
   const [vivo, setVivo] = useState(false);
-  const [q, setQ] = useState(0); // quadro atual (0..6)
-  const [n, setN] = useState(DIAS); // sem JS / sem movimento: valor final já no texto
+  const rafAuto = useRef(0);
+  const [q, setQ] = useState(0); // etapa atual (0..6 quadros, 7 sem pessoa, 8 sem palavras)
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setVivo(true);
-
-    // Número na etiqueta: 0 → 7 em 1500 ms, easeOutCubic, 650 ms depois de entrar (MOTION-013).
-    setN(0);
-    let rafN = 0;
-    const tN = setTimeout(() => {
-      const t0 = performance.now();
-      const conta = (agora: number) => {
-        const t = Math.min(1, (agora - t0) / 1500);
-        setN(Math.round(DIAS * (1 - Math.pow(1 - t, 3))));
-        if (t < 1) rafN = requestAnimationFrame(conta);
-      };
-      rafN = requestAnimationFrame(conta);
-    }, 650);
 
     // Fundo de linhas (medidas da ficha); só anima com o hero na tela e a aba visível.
     const el = cv.current!;
@@ -124,7 +113,7 @@ export function HeroExperiencia() {
       rafS = 0;
       const r = tr.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight || 1)));
-      setQ(Math.min(SEQ.length - 1, Math.floor(p * SEQ.length)));
+      setQ(Math.min(ETAPAS - 1, Math.floor(p * ETAPAS)));
     };
     const pede = () => {
       if (!rafS) rafS = requestAnimationFrame(rola);
@@ -134,8 +123,7 @@ export function HeroExperiencia() {
     addEventListener("resize", pede);
 
     return () => {
-      clearTimeout(tN);
-      cancelAnimationFrame(rafN);
+      cancelAnimationFrame(rafAuto.current);
       cancelAnimationFrame(raf);
       io.disconnect();
       removeEventListener("resize", ajusta);
@@ -146,18 +134,44 @@ export function HeroExperiencia() {
     };
   }, []);
 
-  let i = 0;
+  // "Iniciar": rola a página do ponto atual até o fim do trilho, em ritmo fixo por etapa,
+  // e as trocas acontecem como animação. Sem movimento: vai direto ao estado final.
+  const inicia = () => {
+    if (!vivo) return setQ(ETAPAS - 1);
+    const tr = trilho.current!;
+    const de = scrollY;
+    const ate = tr.offsetTop + tr.offsetHeight - innerHeight;
+    const dur = Math.max(1, ETAPAS - q) * MS_ETAPA;
+    const t0 = performance.now();
+    const passo = (agora: number) => {
+      const t = Math.min(1, (agora - t0) / dur);
+      scrollTo(0, de + (ate - de) * t);
+      if (t < 1) rafAuto.current = requestAnimationFrame(passo);
+    };
+    cancelAnimationFrame(rafAuto.current);
+    rafAuto.current = requestAnimationFrame(passo);
+  };
+
+  let i = 1; // 0 é o selo
   // O trilho já vem do servidor: a foto nasce no tamanho final, sem pulo ao carregar.
   // Com movimento reduzido o CSS desfaz o trilho e o efeito de scroll nem é ligado.
   return (
-    <div ref={trilho} className={h.trilho} style={{ "--n": SEQ.length - 1, "--passo": PASSO + "svh" } as React.CSSProperties}>
-    <section ref={raiz} className={`${h.hb} ${vivo ? h.vivo : ""}`}>
+    <div ref={trilho} className={h.trilho} style={{ "--n": ETAPAS - 1, "--passo": PASSO + "svh" } as React.CSSProperties}>
+    <section
+      ref={raiz}
+      className={`${h.hb} ${vivo ? h.vivo : ""} ${q >= SAI_FOTO ? h.saiFoto : ""} ${q >= SAI_TEXTO ? h.saiTexto : ""}`}
+    >
       <canvas ref={cv} className={h.fx} aria-hidden />
       <div className={h.chao} aria-hidden />
       <div className={`container-accyon ${h.grade}`}>
         <div>
-          <span className={h.selo}>Sites sob medida · Accyon</span>
-          <h1 className={h.titulo} aria-label={`Seu site no ar em ${DIAS} dias`}>
+          <span className={h.selo} style={{ "--i": 0 } as React.CSSProperties}>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M5 12.5l4.2 4.2L19 7" />
+            </svg>
+            Sites sob medida · Accyon
+          </span>
+          <h1 className={h.titulo} aria-label="Sua experiência começa aqui">
             {ANTES.map((p) => (
               <span key={p} aria-hidden>
                 <span data-p style={{ "--i": i++ } as React.CSSProperties}>
@@ -166,21 +180,17 @@ export function HeroExperiencia() {
               </span>
             ))}
             <span aria-hidden data-p style={{ "--i": i++ } as React.CSSProperties}>
-              <em className={h.tag}>{n} dias</em>
+              <em className={h.tag}>aqui</em>
             </span>
           </h1>
-          <ul className={h.garantias}>
-            {GARANTIAS.map((g) => (
-              <li key={g}>
-                <svg viewBox="0 0 24 24" aria-hidden>
-                  <path d="M5 12.5l4.2 4.2L19 7" />
-                </svg>
-                {g}
-              </li>
-            ))}
-          </ul>
-          <button type="button" data-abre="form" data-cta="experiencia-hero" className={h.btn}>
-            Quero começar o meu site
+          <button
+            type="button"
+            onClick={inicia}
+            data-cta="experiencia-iniciar"
+            className={h.btn}
+            style={{ "--i": i++ } as React.CSSProperties}
+          >
+            Iniciar
           </button>
         </div>
         <figure className={h.foto}>
@@ -195,7 +205,7 @@ export function HeroExperiencia() {
                 width={768}
                 height={1376}
                 fetchPriority={k === 1 ? "high" : "auto"}
-                data-on={SEQ[q] === k || undefined}
+                data-on={SEQ[Math.min(q, SEQ.length - 1)] === k || undefined}
               />
             ))}
           </div>
