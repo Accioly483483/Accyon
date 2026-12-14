@@ -30,7 +30,7 @@ const CENAS: [number, number][] = [
   [150, 4300], // 2 anotações à mão (coreografia ~3,4 s + leitura)
   [120, 2600], // 3 frase "Seu painel junto de seu Site."
   [200, 9000], // 4 vídeo do painel (8 s; o "Iniciar" espera o vídeo terminar)
-  [480, 8000], // 5 cartas: pilha se desfaz e vira anel em volta da frase (HERO-011)
+  [560, 9500], // 5 cartas: frase de abertura, pilha se desfaz e vira anel em volta das frases (HERO-011)
 ];
 const HERO = (ETAPAS - 1) * PASSO; // svh das etapas do hero
 const TOTAL = HERO + CENAS.reduce((a, [v]) => a + v, 0);

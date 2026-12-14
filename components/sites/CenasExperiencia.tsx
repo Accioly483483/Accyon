@@ -144,9 +144,13 @@ export function Painel({ on, carrega }: { on: boolean; carrega: boolean }) {
 /* HERO-011 (Biblioteca): pilha de cartas 9:16 que perde uma carta de cada vez (jogada para os
    lados), e as que sobram, junto com as descartadas, viram um anel elíptico que gira em volta da
    frase central. Medidas da ficha; o progresso (0..1) vem de fora em prog.current[indice].
-   Ordem: 1, 3, 2 e 9 saem primeiro (escolha do Matheus); depois 4, 5, 6, 7, 8 e 10. */
-const CARTAS = [1, 3, 2, 9, 4, 5, 6, 7, 8, 10];
-const FASES = 6.6;
+   Ordem: 1, 3, 2 e 9 saem primeiro (escolha do Matheus); depois 4, 5, 6, 7, 8 e 2 de novo
+   (a carta 10 foi trocada pela 2, pedido do Matheus).
+   Frases: "Suas imagens geradas" sozinha antes da 1ª foto; com o anel girando, "para todos os
+   nichos" e, na segunda metade do giro, "e todos os públicos.". */
+const CARTAS = [1, 3, 2, 9, 4, 5, 6, 7, 8, 2];
+const INTRO = 1; // fase extra no começo: só a frase de abertura
+const FASES = 6.6 + INTRO;
 const ss = (t: number) => ((t = Math.max(0, Math.min(1, t))), t * t * (3 - 2 * t));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const DY = [0, 15, 32, 48.5, 68.5, 86];
@@ -158,19 +162,25 @@ export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]
     const el = raiz.current!;
     const cartas = [...el.querySelectorAll<HTMLElement>(`.${h.carta}`)];
     const centro = el.querySelector<HTMLElement>(`.${h.cartasCentro}`)!;
+    const [abre, ...giram] = [...el.querySelectorAll<HTMLElement>(`.${h.cartasCentro} span`)];
     let raf = 0,
       ant = -1,
       L = 0,
       t0 = performance.now();
     const pinta = () => {
-      const P = L * FASES;
+      const P0 = L * FASES;
+      const P = P0 - INTRO; // fases da ficha começam depois da abertura
       const W = el.clientWidth,
         H = el.clientHeight;
       const cw = cartas[0].offsetWidth;
       const s = W < 768 ? W / 440 : Math.min(W / 960, H / 650, 1.8);
-      // entrada da pilha enquanto o painel sai
+      // abertura: frase sozinha, depois some enquanto a pilha entra
+      el.style.opacity = String(ss(P0 / 0.25));
+      const vA = ss((P0 - 0.1) / 0.35) * (1 - ss((P0 - 0.75) / 0.3));
+      abre.style.opacity = String(vA);
+      abre.style.transform = `translate(-50%,-50%) scale(${mix(0.86, 1, vA)})`;
       const ent = ss(P / 0.35);
-      el.style.opacity = String(ent);
+      cartas.forEach((c) => (c.style.visibility = ent > 0.001 ? "visible" : "hidden"));
       const fora = Math.min(4, Math.max(0, P - 0.35) / 0.6); // 4 cartas descartadas
       const anel = ss((P - 2.8) / 1.2),
         giro = ss((P - 4) / (FASES - 4)) * ((Math.PI * 5) / 6);
@@ -206,12 +216,20 @@ export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]
         rot = mix(rot, 0, anel);
         op = mix(op, 1, anel);
         c.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotate(${rot}deg) scale(${e})`;
-        c.style.opacity = String(op);
+        c.style.opacity = String(op * ent);
         c.style.zIndex = String(20 - i);
       });
-      centro.style.opacity = String(ss((anel - 0.65) / 0.35));
       centro.style.setProperty("--s", String(s));
-      centro.style.transform = `scale(${mix(0.72, 1, ss((anel - 0.65) / 0.35))})`;
+      // frases do giro: troca na metade (fade e escala .72 -> 1, como na ficha)
+      const cv = ss((anel - 0.65) / 0.35);
+      const q = Math.max(0, (P - 4) / (FASES - INTRO - 4)) * giram.length,
+        atual = Math.min(giram.length - 1, Math.floor(q)),
+        f = q - Math.floor(q);
+      giram.forEach((g, k) => {
+        const vis = k === atual ? (f > 0.8 && atual < giram.length - 1 ? 1 - ss((f - 0.8) / 0.2) : k > 0 ? ss(f / 0.2) : 1) : 0;
+        g.style.opacity = String(vis * cv);
+        g.style.transform = `translate(-50%,-50%) scale(${mix(0.72, 1, vis)})`;
+      });
     };
     const quadro = (t: number) => {
       const dt = Math.min(t - t0, 100);
@@ -236,17 +254,29 @@ export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]
 
   return (
     <div ref={raiz} className={h.cartas}>
-      {CARTAS.map((n) => (
-        <div key={n} className={h.carta}>
+      {CARTAS.map((n, i) => (
+        <div key={i} className={h.carta}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/sites/experiencia/cartas/carta-${n}.webp`} alt="" loading="eager" width={540} height={960} />
         </div>
       ))}
       <div className={h.cartasCentro}>
-        <h2>
-          Suas imagens
-          <br />
-          geradas
+        <h2 aria-label="Suas imagens geradas para todos os nichos e todos os públicos.">
+          <span aria-hidden>
+            Suas imagens
+            <br />
+            geradas
+          </span>
+          <span aria-hidden>
+            para todos
+            <br />
+            os nichos
+          </span>
+          <span aria-hidden>
+            e todos
+            <br />
+            os públicos.
+          </span>
         </h2>
       </div>
     </div>

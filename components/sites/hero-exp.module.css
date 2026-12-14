@@ -506,6 +506,9 @@
   opacity: 0;
 }
 .carta {
+  visibility: hidden;
+}
+.carta {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -526,13 +529,17 @@
 .cartasCentro {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
   z-index: 30;
 }
 .cartasCentro h2 {
   margin: 0;
+}
+.cartasCentro span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  white-space: nowrap;
+  opacity: 0;
   text-align: center;
   font: 800 calc(52px * var(--s, 1)) / 1.05 var(--font-display), sans-serif;
   letter-spacing: -0.03em;
