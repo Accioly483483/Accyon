@@ -305,6 +305,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* sem trilho: hero normal, foto 1 parada */
+  .trilho {
+    height: auto;
+  }
+  .trilho .hb {
+    position: relative;
+    height: auto;
+    min-height: min(86vh, 820px);
+    padding-block: clamp(26px, 4vw, 48px);
+  }
+  .trilho .quadros {
+    height: min(78svh, 720px);
+    translate: none;
+  }
   .chao::before,
   .btn,
   .btn::after {

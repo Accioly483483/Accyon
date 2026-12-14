@@ -147,8 +147,10 @@ export function HeroExperiencia() {
   }, []);
 
   let i = 0;
+  // O trilho já vem do servidor: a foto nasce no tamanho final, sem pulo ao carregar.
+  // Com movimento reduzido o CSS desfaz o trilho e o efeito de scroll nem é ligado.
   return (
-    <div ref={trilho} className={vivo ? h.trilho : ""} style={vivo ? ({ "--n": SEQ.length - 1, "--passo": PASSO + "svh" } as React.CSSProperties) : undefined}>
+    <div ref={trilho} className={h.trilho} style={{ "--n": SEQ.length - 1, "--passo": PASSO + "svh" } as React.CSSProperties}>
     <section ref={raiz} className={`${h.hb} ${vivo ? h.vivo : ""}`}>
       <canvas ref={cv} className={h.fx} aria-hidden />
       <div className={h.chao} aria-hidden />
