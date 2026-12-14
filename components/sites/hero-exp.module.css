@@ -419,28 +419,31 @@
   height: 100%;
   overflow: visible;
 }
+.anAlvo {
+  position: relative;
+  display: inline-block;
+}
+/* notas presas às bordas do título: a ponta da seta encosta nele em qualquer largura */
 .n1 {
-  right: -6%;
-  top: -14%;
+  left: calc(100% + 2px);
+  top: -34%;
   width: 150px;
-  height: 210px;
+  height: 150px;
 }
 .n1 .notaTx {
-  left: 0;
-  right: 0;
+  left: 30px;
   top: 0;
-  rotate: 14deg;
+  rotate: 10deg;
 }
 .n3 {
-  left: -5%;
-  top: 14%;
-  width: 170px;
+  right: calc(100% + 2px);
+  top: -2%;
+  width: 150px;
   height: 150px;
 }
 .n3 .notaTx {
-  left: 0;
-  bottom: 0;
-  width: 150px;
+  left: -22px;
+  top: 96px;
   rotate: -8deg;
 }
 
@@ -487,7 +490,7 @@
   background: #070b10;
 }
 .painelDes {
-  width: min(960px, 86vw); /* fonte é 640x360: maior que isso perde nitidez */
+  width: min(1280px, 94vw, calc(88svh * 16 / 9));
   height: auto;
 }
 .painelCel {
@@ -500,20 +503,36 @@
   }
   .painelCel {
     display: block !important;
-    height: min(78svh, 640px);
+    height: min(92svh, calc(94vw * 16 / 9));
     width: auto;
   }
+  /* celular: notas acima e abaixo do título, setas menores */
   .n1 {
-    right: -2%;
-    top: -42%;
-    width: 110px;
-    height: 150px;
+    left: auto;
+    right: -4px;
+    top: -100px;
+    width: 96px;
+    height: 96px;
+  }
+  .n1 .notaTx {
+    left: 10px;
+    top: -6px;
+  }
+  /* seta girada: desce até o título em vez de apontar para o lado */
+  .n1 svg,
+  .n3 svg {
+    rotate: -45deg;
   }
   .n3 {
-    left: -9%;
-    top: 6%;
-    width: 130px;
-    height: 120px;
+    right: auto;
+    left: -20px;
+    top: calc(100% + 4px);
+    width: 96px;
+    height: 96px;
+  }
+  .n3 .notaTx {
+    left: 6px;
+    top: 70px;
   }
   .nota {
     font-size: 24px;

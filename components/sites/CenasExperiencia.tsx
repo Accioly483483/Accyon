@@ -53,41 +53,44 @@ export function Anotacoes({ on }: { on: boolean }) {
   return (
     <div ref={raiz} className={`${h.cena} ${h.anot} ${mao.className}`} data-on={on || undefined} aria-hidden={!on}>
       <div className={h.anPalco}>
-        <h2 className={h.anT}>
-          Seu site pronto
-          <br />
-          em{" "}
-          <span className={h.anGr}>
-            poucos dias
-            <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden>
-              <path d="M4 13 C 70 6, 160 4, 296 11" />
+        {/* alvo: caixa do tamanho exato do título; as notas se prendem às bordas dele */}
+        <div className={h.anAlvo}>
+          <h2 className={h.anT}>
+            Seu site pronto
+            <br />
+            em{" "}
+            <span className={h.anGr}>
+              poucos dias
+              <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden>
+                <path d="M4 13 C 70 6, 160 4, 296 11" />
+              </svg>
+            </span>
+            .
+          </h2>
+          {/* "feito sob medida": à direita, seta desce e aponta para a borda direita do título */}
+          <div className={`${h.nota} ${h.n1}`} aria-hidden>
+            <span className={h.notaTx}>
+              feito
+              <br />
+              sob medida
+            </span>
+            <svg viewBox="0 0 150 150">
+              <path d="M92 62 C 96 92, 70 112, 14 112" />
+              <path d="M27 103 Q 20 108 13.5 112 Q 20 116.5 27 121" />
             </svg>
-          </span>
-          .
-        </h2>
-        {/* "feito sob medida": acima à direita, seta desce até o título */}
-        <div className={`${h.nota} ${h.n1}`} aria-hidden>
-          <span className={h.notaTx}>
-            feito
-            <br />
-            sob medida
-          </span>
-          <svg viewBox="0 0 150 210" preserveAspectRatio="none">
-            <path d="M78 74 C 90 96, 114 104, 110 130 C 106 156, 76 160, 78 142 C 80 126, 108 130, 100 160 C 94 182, 58 190, 30 200" />
-            <path d="M44 196 Q 37 198 30 200.5 Q 30.5 193 33.5 186" />
-          </svg>
-        </div>
-        {/* "sem mensalidade": abaixo à esquerda, seta sobe até "Seu site pronto" */}
-        <div className={`${h.nota} ${h.n3}`} aria-hidden>
-          <span className={h.notaTx}>
-            sem
-            <br />
-            mensalidade
-          </span>
-          <svg viewBox="0 0 170 150" preserveAspectRatio="none">
-            <path d="M96 92 C 112 74, 118 52, 108 34 C 100 20, 92 14, 86 8" />
-            <path d="M98 10 Q 92 9 86 7.5 Q 85.5 13 87 19" />
-          </svg>
+          </div>
+          {/* "sem mensalidade": à esquerda, seta sobe e aponta para "Seu site pronto" */}
+          <div className={`${h.nota} ${h.n3}`} aria-hidden>
+            <span className={h.notaTx}>
+              sem
+              <br />
+              mensalidade
+            </span>
+            <svg viewBox="0 0 150 150">
+              <path d="M58 92 C 52 62, 84 40, 136 40" />
+              <path d="M123 31 Q 130 35.5 136.5 40 Q 130 44.5 123 49" />
+            </svg>
+          </div>
         </div>
       </div>
       <p className={h.vh}>Seu site pronto em poucos dias: feito sob medida e sem mensalidade.</p>
