@@ -229,12 +229,13 @@
   position: relative;
   height: min(78svh, 720px);
   aspect-ratio: 768 / 1376;
-  /* integração com o fundo, passo 1: só as bordas do retângulo esmaecem; a pessoa fica intacta */
+  /* integração com o fundo: laterais e topo esmaecem; a base fica opaca para o chão em grade
+     da página não aparecer por baixo da foto */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
-    linear-gradient(transparent, #000 4%, #000 90%, transparent);
+    linear-gradient(transparent, #000 4%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
-    linear-gradient(transparent, #000 4%, #000 90%, transparent);
+    linear-gradient(transparent, #000 4%);
   mask-composite: intersect;
 }
 .quadros img {

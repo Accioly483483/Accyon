@@ -6,15 +6,17 @@ import h from "./hero-exp.module.css";
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, número na etiqueta que sobe de 0, 3 garantias, botão com reflexo
    e, no lugar da foto, uma sequência no scroll: o hero fica preso e cada trecho de rolagem troca um quadro
-   do gesto "vem cá" (fotos move 1 a 4, na ordem 1-2-3-4-2-3-4). Textos são dados reais da LP. */
+   do gesto "vem cá" (fotos x move 1 a 7). Textos são dados reais da LP. */
 
 const ANTES = ["Seu", "site", "no", "ar", "em"];
 const DIAS = 7; // prazo real (a partir do briefing respondido)
 
 const GARANTIAS = ["Preço fixo", "2 rodadas de ajuste", "Hospedagem inclusa"];
 
-// move 5, 6 e 7 são cópias idênticas de 2, 3 e 4: só 4 arquivos, a sequência repete (decisão do Matheus).
-const SEQ = [1, 2, 3, 4, 2, 3, 4];
+// Fotos "x move 1" a "x move 7" (imagens/): x1 = move 1; x2, x4, x6 = move 2; x3, x5, x7 = move 4
+// (idênticas byte a byte). Só 3 arquivos, a sequência alterna o gesto.
+const ARQS = [1, 2, 4];
+const SEQ = [1, 2, 4, 2, 4, 2, 4];
 const PASSO = 38; // svh de rolagem por quadro
 export function HeroExperiencia() {
   const raiz = useRef<HTMLElement>(null);
@@ -181,7 +183,7 @@ export function HeroExperiencia() {
         </div>
         <figure className={h.foto}>
           <div className={h.quadros}>
-            {[1, 2, 3, 4].map((k) => (
+            {ARQS.map((k) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={k}
