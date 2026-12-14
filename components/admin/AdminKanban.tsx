@@ -26,9 +26,13 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
   const nichos = useMemo(() => opcoes(leads, "Nicho"), [leads]);
   const cidades = useMemo(() => opcoes(leads, "Cidade"), [leads]);
   const termo = semAcento(q.trim());
+  const digitos = q.replace(/\D/g, "");
   const visiveis = leads.filter(
     (l) =>
-      (!termo || semAcento(`${l.nome} ${l.empresa ?? ""}`).includes(termo)) &&
+      (!termo ||
+        semAcento(`${l.nome} ${l.empresa ?? ""} ${(l.respostas ?? {})["Site"] ?? ""}`).includes(termo) ||
+        // Telefone: compara só dígitos, então "(21) 2266-1025" acha "2122661025".
+        (digitos.length >= 3 && String(l.whatsapp ?? "").replace(/\D/g, "").includes(digitos))) &&
       (!nicho || campo(l, "Nicho") === nicho) &&
       (!cidade || campo(l, "Cidade") === cidade),
   );
@@ -71,8 +75,8 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por nome"
-            aria-label="Buscar por nome"
+            placeholder="Nome, site ou WhatsApp"
+            aria-label="Buscar por nome, site ou WhatsApp"
             className={`${input} w-56 pl-8`}
           />
         </div>
