@@ -18,7 +18,7 @@ import m from "@/components/sites/sites.module.css";
    Todo botão de conversão abre o pop-up do formulário ([data-abre="form"]). */
 
 export const metadata: Metadata = {
-  title: { absolute: "Criação de Sites Sob Medida com Preço Fixo | Accyon" },
+  title: { absolute: "Criação do Seu Site Sob Medida | Accyon" },
   description:
     "Site sob medida, pensado para o seu negócio aparecer no Google e em respostas de IAs e receber contatos no WhatsApp. Preço fixo e prazo definido.",
   robots: { index: false, follow: false }, // noindex até o lançamento
