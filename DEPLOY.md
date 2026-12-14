@@ -21,8 +21,10 @@ Sem `ADMIN_EMAILS` o `/admin` bloqueia todo mundo.
 ## Como publica hoje (2026-12-10)
 
 - Um único projeto Vercel, **accyon**, serve o site (`www.accyon.com.br`) e o painel (`app-nine-ivory-52.vercel.app/admin`, alias do mesmo deploy). O projeto `app` não existe mais, apesar de `.vercel/project.json` ainda citar esse nome.
-- `git push` no `main` publica em produção automaticamente. Push só com ordem expressa.
-- Antes do push: `git log origin/main..HEAD` (listar tudo que vai junto) e `npm run build` local. Se o build local acusar `PageNotFoundError: /_document`, apagar `.next` e rodar de novo.
+- Desde 2026-12-14 o `git push` no `main` **não publica** (a integração Git da Vercel não dispara deploy). Push é só backup, e só com ordem expressa.
+- Publicar (só com ordem): de uma cópia limpa do commit, nunca da pasta de trabalho (outras sessões deixam alterações sem commit aqui):
+  `git archive <sha> | tar -x -C <pasta temporária>`, copiar `.vercel/` para lá e rodar `vercel deploy --prod --yes` dentro dela.
+- Antes: `git log` do que vai junto (commits de outras sessões também sobem) e `npm run build` local. Se o build local acusar `PageNotFoundError: /_document`, apagar `.next` e rodar de novo.
 - Depois: `vercel ls` (deploy com erro não substitui produção) e abrir site e painel.
 - Fontes: o painel não usa mais `next/font/google` (a Hanken Grotesk quebrou o build no Vercel em 2026-12-10). Se outra fonte do Google falhar igual, hospedar o `.woff2` no projeto com `next/font/local`.
 
