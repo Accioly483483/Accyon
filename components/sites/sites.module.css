@@ -47,13 +47,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.8;
 }
 .heroVideo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5, 8, 12, 0.5) 0%, rgba(5, 8, 12, 0.62) 55%, rgba(5, 8, 12, 0.9) 100%);
+  /* camada de 20% faz o papel da antiga opacidade 0.8 do vídeo (vídeo transparente deixava a capa vazar = rastro) */
+  background: linear-gradient(180deg, rgba(5, 8, 12, 0.5) 0%, rgba(5, 8, 12, 0.62) 55%, rgba(5, 8, 12, 0.9) 100%),
+    linear-gradient(rgba(5, 8, 12, 0.2), rgba(5, 8, 12, 0.2));
 }
 @media (min-width: 1024px) {
   .heroVideo {
@@ -62,7 +63,8 @@
   /* escurece o lado do texto; o celular do vídeo fica à direita */
   .heroVideo::after {
     background: linear-gradient(90deg, rgba(5, 8, 12, 0.85) 0%, rgba(5, 8, 12, 0.55) 45%, rgba(5, 8, 12, 0.1) 75%),
-      linear-gradient(180deg, transparent 70%, rgba(5, 8, 12, 0.9) 100%);
+      linear-gradient(180deg, transparent 70%, rgba(5, 8, 12, 0.9) 100%),
+      linear-gradient(rgba(5, 8, 12, 0.2), rgba(5, 8, 12, 0.2));
   }
 }
 @media (prefers-reduced-motion: reduce) {
