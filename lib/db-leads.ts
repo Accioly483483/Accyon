@@ -17,6 +17,7 @@ export interface Lead extends LeadInput {
   id: string;
   created_at: string;
   status: string;
+  notas?: string;
 }
 
 /**

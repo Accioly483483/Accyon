@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   Monitor,
   User,
@@ -13,11 +13,13 @@ import {
   Globe,
   Tag,
   FileText,
+  StickyNote,
 } from "lucide-react";
 import type { Lead } from "@/lib/db-leads";
 import { statusLabel } from "@/lib/lead-status";
 import { BriefingMarkdown } from "./BriefingMarkdown";
 import { NovoLead } from "./NovoLead";
+import { updateLeadNotas } from "@/app/(admin)/admin/actions";
 
 /** Rótulos das chaves de `respostas`; chave sem rótulo aparece crua. */
 const RESPOSTA_LABEL: Record<string, string> = {
@@ -406,7 +408,13 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
         </div>
       </div>
 
-      {detail && <TechModal lead={detail} onClose={() => setDetail(null)} />}
+      {detail && (
+        <TechModal
+          lead={detail}
+          onClose={() => setDetail(null)}
+          onSaved={(l) => setLeads((ls) => ls.map((x) => (x.id === l.id ? l : x)))}
+        />
+      )}
     </div>
   );
 }
@@ -448,7 +456,15 @@ function Th({
   );
 }
 
-export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }) {
+export function TechModal({
+  lead,
+  onClose,
+  onSaved,
+}: {
+  lead: Lead;
+  onClose: () => void;
+  onSaved?: (lead: Lead) => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -527,6 +543,7 @@ export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }
             ))}
           </ul>
         </Section>
+        <Notas lead={lead} onSaved={onSaved} />
         {briefing && (
           <Section icon={<FileText size={14} />} title="Briefing">
             <details className="group">
@@ -584,6 +601,56 @@ export function TechModal({ lead, onClose }: { lead: Lead; onClose: () => void }
         </Section>
       </div>
     </div>
+  );
+}
+
+function Notas({ lead, onSaved }: { lead: Lead; onSaved?: (lead: Lead) => void }) {
+  const [texto, setTexto] = useState(lead.notas ?? "");
+  const [salvo, setSalvo] = useState(lead.notas ?? "");
+  const [msg, setMsg] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function salvar() {
+    setMsg("");
+    startTransition(async () => {
+      const res = await updateLeadNotas(lead.id, texto);
+      if (res.error) return setMsg(res.error);
+      setSalvo(texto);
+      setMsg("Salvo");
+      onSaved?.({ ...lead, notas: texto });
+    });
+  }
+
+  return (
+    <Section icon={<StickyNote size={14} />} title="Notas do usuário">
+      <textarea
+        value={texto}
+        onChange={(e) => {
+          setTexto(e.target.value);
+          setMsg("");
+        }}
+        maxLength={5000}
+        rows={4}
+        placeholder="Anotações sobre esta lead"
+        aria-label="Notas do usuário"
+        className="w-full resize-y rounded-[8px] border border-[var(--line-2)] bg-[var(--surface)] px-3 py-2 text-[0.82rem] text-[var(--ink)] outline-none focus:border-[var(--sinal)]"
+      />
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={salvar}
+          disabled={pending || texto === salvo}
+          className="rounded-[8px] border border-[var(--line-2)] px-2.5 py-1 text-[0.78rem] text-[var(--ink)] hover:bg-[var(--surface-3)] disabled:opacity-50"
+        >
+          {pending ? "Salvando..." : "Salvar notas"}
+        </button>
+        {msg && (
+          <span className={`text-[0.75rem] ${msg === "Salvo" ? "text-[var(--ink-3)]" : "text-[var(--danger)]"}`}>
+            {msg}
+          </span>
+        )}
+      </div>
+    </Section>
   );
 }
 

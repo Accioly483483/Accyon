@@ -183,7 +183,13 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
         })}
       </div>
 
-      {detail && <TechModal lead={detail} onClose={() => setDetail(null)} />}
+      {detail && (
+        <TechModal
+          lead={detail}
+          onClose={() => setDetail(null)}
+          onSaved={(l) => setLeads((ls) => ls.map((x) => (x.id === l.id ? l : x)))}
+        />
+      )}
     </div>
   );
 }

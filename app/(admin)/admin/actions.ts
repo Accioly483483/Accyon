@@ -60,6 +60,23 @@ export async function createLead(
   return { lead: data as Lead };
 }
 
+export async function updateLeadNotas(
+  id: string,
+  notas: string,
+): Promise<{ error?: string }> {
+  await requireAdmin();
+  const { error } = await supabaseAdmin
+    .from("accyon_leads")
+    .update({ notas: String(notas ?? "").slice(0, 5000) })
+    .eq("id", id);
+  if (error) {
+    console.error("[admin] updateLeadNotas:", error.message);
+    return { error: "Não foi possível salvar as notas." };
+  }
+  revalidatePath("/admin", "layout");
+  return {};
+}
+
 export async function updateLeadStatus(
   id: string,
   status: string,
