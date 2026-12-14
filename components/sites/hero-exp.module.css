@@ -214,6 +214,18 @@
 .trilho .foto {
   min-width: 0; /* a foto transborda a coluna sem roubar largura do texto */
 }
+/* integração (opção B): luz no tom do chão da foto, só atrás dela, para o fundo da página
+   encontrar o da foto. A foto não muda. */
+.foto {
+  position: relative;
+}
+.foto::before {
+  content: "";
+  position: absolute;
+  inset: 0 -45%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 42% at 50% 74%, rgba(17, 27, 29, 0.95), rgba(17, 27, 29, 0.5) 55%, transparent 100%);
+}
 .trilho .quadros {
   height: 122svh;
   translate: 0 -7svh;
