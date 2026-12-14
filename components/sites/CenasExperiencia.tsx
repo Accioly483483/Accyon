@@ -338,14 +338,17 @@ export function Fim({ on }: { on: boolean }) {
   }, []);
   return (
     <div className={`${h.cena} ${h.fim}`} data-on={on || undefined}>
-      <span ref={anel} className={h.anel}>
-        <svg className={h.anelSvg} aria-hidden>
-          <rect />
-        </svg>
-        <a href={href} className={h.btn} data-cta="experiencia-fechar" tabIndex={on ? 0 : -1}>
-          Fechar a experiência
-        </a>
-      </span>
+      <div className={h.fimCaixa}>
+        <p className={h.fimTx}>Voltar para o site.</p>
+        <span ref={anel} className={h.anel}>
+          <svg className={h.anelSvg} aria-hidden>
+            <rect />
+          </svg>
+          <a href={href} className={h.btn} data-cta="experiencia-fechar" tabIndex={on ? 0 : -1}>
+            Fechar a experiência
+          </a>
+        </span>
+      </div>
     </div>
   );
 }

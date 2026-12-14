@@ -31,7 +31,7 @@ const CENAS: [number, number][] = [
   [120, 2600], // 3 frase "Seu painel junto de seu Site."
   [200, 9000], // 4 vídeo do painel (8 s; o "Iniciar" espera o vídeo terminar)
   [640, 10800], // 5 cartas: abertura, pilha se desfaz, anel com as frases, cartas se espalham (HERO-011)
-  [140, 2200], // 6 tela vazia e o botão final "Fechar a experiência" (CTA-005)
+  [70, 800], // 6 tela vazia curta e o botão final "Fechar a experiência" (CTA-005)
 ];
 const HERO = (ETAPAS - 1) * PASSO; // svh das etapas do hero
 const TOTAL = HERO + CENAS.reduce((a, [v]) => a + v, 0);
@@ -130,7 +130,7 @@ export function HeroExperiencia() {
     // Estado das cenas a partir do progresso (rolagem ou "Iniciar").
     const aplica = () => {
       const [, , an, fr, pa, ca, fi] = prog.current;
-      setFim(fi > 0.4); // antes disso, a tela fica vazia
+      setFim(fi > 0.2); // antes disso, a tela fica vazia (instante curto)
       setAnot(an > 0.02 && fr < 0.12);
       setCarrega(fr > 0);
       setPainel(pa > 0.15 && ca < 0.03); // sai quando as cartas começam
