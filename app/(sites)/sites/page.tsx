@@ -10,7 +10,7 @@ import { Popup } from "@/components/sites/Popup";
 import { PACOTES, CartaoPacote } from "@/components/sites/pacotes";
 import { Depoimentos, type Print } from "@/components/sites/Depoimentos";
 import { VideoPacotes } from "@/components/sites/VideoPacotes";
-import { HeroCelular, Converge, Tour3D, CampoPontos, AutorCard, Ondas } from "@/components/sites/Motion";
+import { Converge, Tour3D, CampoPontos, AutorCard, Ondas } from "@/components/sites/Motion";
 import m from "@/components/sites/sites.module.css";
 
 /* LP de criação de sites. Copy: ../Estruturação/copy LP sites/copy-lp-sites-accyon.md
@@ -100,14 +100,13 @@ export default function SitesPage() {
               </p>
             </div>
           </div>
-          <div className="hidden lg:block lg:w-full">
-            <HeroCelular />
-            <div className="mono mt-6 text-center text-eyebrow uppercase text-ink-2">Exemplos ilustrativos · nomes fictícios</div>
-          </div>
+          {/* coluna vazia no computador: o celular do vídeo ocupa este lado */}
+          <div className="hidden lg:block lg:w-full" />
           <div className={m.heroVideo}>
-            {/* source com media: no computador nenhum source vale e o vídeo nem é baixado */}
-            <video poster="/sites/hero/busca.jpg" autoPlay muted loop playsInline aria-hidden>
+            {/* source com media: cada tela baixa só o seu vídeo; a capa vem do CSS */}
+            <video autoPlay muted loop playsInline aria-hidden>
               <source src="/sites/hero/busca.mp4" type="video/mp4" media="(max-width: 1023px)" />
+              <source src="/sites/hero/busca-desktop.mp4" type="video/mp4" media="(min-width: 1024px)" />
             </video>
           </div>
         </Container>
