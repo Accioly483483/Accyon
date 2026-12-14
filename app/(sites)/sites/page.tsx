@@ -92,7 +92,7 @@ export default function SitesPage() {
               Criação de sites sob medida para negócios de qualquer tamanho.
             </p>
             <div id="cta-dobra" className="mt-8">
-              <a href="#pacotes" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
+              <a href="#video" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
                 Ver os pacotes
               </a>
               <p className="mt-3 text-legenda text-ink-2">
@@ -133,7 +133,7 @@ export default function SitesPage() {
       </div>
 
       {/* Vídeo do Matheus explicando os pacotes; botão aparece no fim, como ele pede no vídeo */}
-      <Section className="!pb-0">
+      <Section id="video" className="!pb-0">
         {/* título centralizado com o vídeo vertical (o Section alinha à esquerda) */}
         <div className="mx-auto mb-8 max-w-measure text-center md:mb-10">
           <h2 className="text-titulo font-medium text-ink">Os 3 pacotes, em 1 minuto</h2>

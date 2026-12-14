@@ -27,7 +27,7 @@ export default function SitesLayout({ children }: { children: React.ReactNode })
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/accyon-lockup.png" alt="Accyon" className="h-6 w-auto md:h-7" />
           </Link>
-          <a href="#pacotes" data-cta="topo" className={`${m.brilho} !hidden md:!inline-flex`}>
+          <a href="#video" data-cta="topo" className={`${m.brilho} !hidden md:!inline-flex`}>
             Ver os pacotes
           </a>
         </div>
