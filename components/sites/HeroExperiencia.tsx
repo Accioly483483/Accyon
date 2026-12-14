@@ -5,7 +5,7 @@ import h from "./hero-exp.module.css";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, número na etiqueta que sobe de 0, 3 garantias, botão com reflexo
-   e, no lugar da foto, um scroll 3D: o hero fica preso e cada trecho de rolagem troca um quadro
+   e, no lugar da foto, uma sequência no scroll: o hero fica preso e cada trecho de rolagem troca um quadro
    do gesto "vem cá" (fotos move 1 a 4, na ordem 1-2-3-4-2-3-4). Textos são dados reais da LP. */
 
 const ANTES = ["Seu", "site", "no", "ar", "em"];
@@ -20,7 +20,6 @@ export function HeroExperiencia() {
   const raiz = useRef<HTMLElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const trilho = useRef<HTMLDivElement>(null);
-  const foto = useRef<HTMLElement>(null);
   const [vivo, setVivo] = useState(false);
   const [q, setQ] = useState(0); // quadro atual (0..6)
   const [n, setN] = useState(DIAS); // sem JS / sem movimento: valor final já no texto
@@ -116,15 +115,13 @@ export function HeroExperiencia() {
     });
     io.observe(el);
 
-    // Scroll 3D: progresso do trilho (0..1) vira quadro e giro em profundidade.
+    // Scroll: progresso do trilho (0..1) vira o quadro atual.
     const tr = trilho.current!;
-    const f = foto.current!;
     let rafS = 0;
     const rola = () => {
       rafS = 0;
       const r = tr.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight || 1)));
-      f.style.setProperty("--p", p.toFixed(4));
       setQ(Math.min(SEQ.length - 1, Math.floor(p * SEQ.length)));
     };
     const pede = () => {
@@ -182,7 +179,7 @@ export function HeroExperiencia() {
             Quero começar o meu site
           </button>
         </div>
-        <figure ref={foto} className={h.foto}>
+        <figure className={h.foto}>
           <div className={h.quadros}>
             {[1, 2, 3, 4].map((k) => (
               // eslint-disable-next-line @next/next/no-img-element
