@@ -180,7 +180,7 @@
 
 /* scroll 3D: o trilho dá a altura da rolagem; o hero fica preso enquanto os quadros trocam */
 .trilho {
-  height: calc(100svh + var(--n) * var(--passo));
+  height: calc(100svh + var(--n) * var(--passo) + var(--espiral));
 }
 .trilho .hb {
   position: sticky;
@@ -275,6 +275,61 @@
   translate: 0 -14px;
   filter: blur(8px);
   pointer-events: none;
+}
+
+/* espiral de cards (MOTION-047, CSS 3D), no mesmo palco do hero, por cima do fundo */
+.esp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.espCena {
+  position: absolute;
+  inset: 0;
+}
+.espMundo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.espCard {
+  position: absolute;
+  left: -105px;
+  top: -66px;
+  width: 210px;
+  height: 132px;
+  border-radius: 5px;
+  overflow: hidden;
+  visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  text-align: center;
+  background: linear-gradient(150deg, #0e2a3c, #07121b);
+  box-shadow: inset 0 0 0 1.5px rgba(12, 152, 222, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+/* aviso de pendência: amarelo, impossível publicar sem notar */
+.espCard mark {
+  background: #ffe066;
+  color: #1a1400;
+  font: 700 11px/1.3 var(--font-display), sans-serif;
+  padding: 3px 6px;
+  border-radius: 3px;
+}
+.espRisco {
+  position: absolute;
+  inset-inline: 3.5vw;
+  top: 50%;
+  height: 1px;
+  background: rgba(12, 152, 222, 0.55);
+  transform-origin: 0;
+  transform: scaleX(0);
 }
 
 @media (max-width: 899px) {

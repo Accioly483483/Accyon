@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import h from "./hero-exp.module.css";
+import { EspiralCards } from "./EspiralCards";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, botão com reflexo e, no lugar da foto, uma sequência no scroll: o hero
@@ -20,12 +21,17 @@ const SAI_TEXTO = SEQ.length + 1; // etapa em que as palavras saem
 const ETAPAS = SEQ.length + 2;
 const PASSO = 38; // svh de rolagem por etapa
 const MS_ETAPA = 320; // ritmo do "Iniciar"
+const ESPIRAL = 320; // svh de rolagem da espiral de cards (MOTION-047), depois das etapas do hero
+const MS_ESPIRAL = 6500; // duração da espiral no "Iniciar"
+// fração do trilho ocupada pelas etapas do hero (o resto é da espiral)
+const FR_HERO = ((ETAPAS - 1) * PASSO) / ((ETAPAS - 1) * PASSO + ESPIRAL);
 export function HeroExperiencia() {
   const raiz = useRef<HTMLElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const trilho = useRef<HTMLDivElement>(null);
   const [vivo, setVivo] = useState(false);
   const rafAuto = useRef(0);
+  const espiral = useRef(0); // progresso alvo da espiral (0..1)
   const [q, setQ] = useState(0); // etapa atual (0..6 quadros, 7 sem pessoa, 8 sem palavras)
 
   useEffect(() => {
@@ -113,7 +119,9 @@ export function HeroExperiencia() {
       rafS = 0;
       const r = tr.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight || 1)));
-      setQ(Math.min(ETAPAS - 1, Math.floor(p * ETAPAS)));
+      const ph = Math.min(1, p / FR_HERO);
+      setQ(Math.min(ETAPAS - 1, Math.floor(ph * ETAPAS)));
+      espiral.current = Math.max(0, (p - FR_HERO) / (1 - FR_HERO));
     };
     const pede = () => {
       if (!rafS) rafS = requestAnimationFrame(rola);
@@ -134,19 +142,33 @@ export function HeroExperiencia() {
     };
   }, []);
 
-  // "Iniciar": rola a página do ponto atual até o fim do trilho, em ritmo fixo por etapa,
-  // e as trocas acontecem como animação. Sem movimento: vai direto ao estado final.
+  // "Iniciar": toca tudo sozinho rolando a página: as etapas do hero em ritmo fixo (troca seca
+  // de quadro, como animação) e depois a espiral, em ritmo constante.
+  // Sem movimento: vai direto ao estado final (sem pessoa, sem palavras, cards na grade).
   const inicia = () => {
-    if (!vivo) return setQ(ETAPAS - 1);
+    if (!vivo) {
+      espiral.current = 1;
+      return setQ(ETAPAS - 1);
+    }
     const tr = trilho.current!;
+    const topo = tr.offsetTop;
+    const extra = tr.offsetHeight - innerHeight;
+    const fimHero = topo + extra * FR_HERO;
+    const fim = topo + extra;
     const de = scrollY;
-    const ate = tr.offsetTop + tr.offsetHeight - innerHeight;
-    const dur = Math.max(1, ETAPAS - q) * MS_ETAPA;
+    const durHero = de < fimHero ? Math.max(1, ETAPAS - q) * MS_ETAPA : 0;
+    const durEsp = MS_ESPIRAL * Math.min(1, (fim - Math.max(de, fimHero)) / (fim - fimHero || 1));
     const t0 = performance.now();
     const passo = (agora: number) => {
-      const t = Math.min(1, (agora - t0) / dur);
-      scrollTo(0, de + (ate - de) * t);
-      if (t < 1) rafAuto.current = requestAnimationFrame(passo);
+      const t = agora - t0;
+      if (t < durHero) scrollTo(0, de + (fimHero - de) * (t / durHero));
+      else {
+        const u = Math.min(1, (t - durHero) / (durEsp || 1));
+        const ini = Math.max(de, fimHero);
+        scrollTo(0, ini + (fim - ini) * u); // ritmo constante; a espiral já suaviza por quadro
+        if (u >= 1) return;
+      }
+      rafAuto.current = requestAnimationFrame(passo);
     };
     cancelAnimationFrame(rafAuto.current);
     rafAuto.current = requestAnimationFrame(passo);
@@ -156,13 +178,14 @@ export function HeroExperiencia() {
   // O trilho já vem do servidor: a foto nasce no tamanho final, sem pulo ao carregar.
   // Com movimento reduzido o CSS desfaz o trilho e o efeito de scroll nem é ligado.
   return (
-    <div ref={trilho} className={h.trilho} style={{ "--n": ETAPAS - 1, "--passo": PASSO + "svh" } as React.CSSProperties}>
+    <div ref={trilho} className={h.trilho} style={{ "--n": ETAPAS - 1, "--passo": PASSO + "svh", "--espiral": ESPIRAL + "svh" } as React.CSSProperties}>
     <section
       ref={raiz}
       className={`${h.hb} ${vivo ? h.vivo : ""} ${q >= SAI_FOTO ? h.saiFoto : ""} ${q >= SAI_TEXTO ? h.saiTexto : ""}`}
     >
       <canvas ref={cv} className={h.fx} aria-hidden />
       <div className={h.chao} aria-hidden />
+      <EspiralCards alvo={espiral} />
       <div className={`container-accyon ${h.grade}`}>
         <div>
           <span className={h.selo} style={{ "--i": 0 } as React.CSSProperties}>
