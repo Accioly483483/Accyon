@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import h from "./hero-exp.module.css";
 import { EspiralCards } from "./EspiralCards";
-import { Anotacoes, Frase, Painel } from "./CenasExperiencia";
+import { Anotacoes, Cartas, Frase, Painel } from "./CenasExperiencia";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, botão com reflexo e, no lugar da foto, uma sequência no scroll: o hero
@@ -29,7 +29,8 @@ const CENAS: [number, number][] = [
   [60, 900], // 1 cards saem de cena
   [150, 4300], // 2 anotações à mão (coreografia ~3,4 s + leitura)
   [120, 2600], // 3 frase "Seu painel junto de seu Site."
-  [110, 1400], // 4 vídeo do painel (o vídeo segue tocando sozinho)
+  [200, 9000], // 4 vídeo do painel (8 s; o "Iniciar" espera o vídeo terminar)
+  [480, 8000], // 5 cartas: pilha se desfaz e vira anel em volta da frase (HERO-011)
 ];
 const HERO = (ETAPAS - 1) * PASSO; // svh das etapas do hero
 const TOTAL = HERO + CENAS.reduce((a, [v]) => a + v, 0);
@@ -126,14 +127,14 @@ export function HeroExperiencia() {
 
     // Estado das cenas a partir do progresso (rolagem ou "Iniciar").
     const aplica = () => {
-      const [, , an, fr, pa] = prog.current;
+      const [, , an, fr, pa, ca] = prog.current;
       setAnot(an > 0.02 && fr < 0.12);
       setCarrega(fr > 0);
-      setPainel(pa > 0.3);
+      setPainel(pa > 0.15 && ca < 0.03); // sai quando as cartas começam
       // frase: entra na 1ª metade da cena dela (power4.out) e sai no começo da cena do painel
       const fe = 1 - Math.pow(1 - cl(fr / 0.55), 5);
       raiz.current!.style.setProperty("--fe", fe.toFixed(4));
-      raiz.current!.style.setProperty("--fs", cl(pa / 0.3).toFixed(4));
+      raiz.current!.style.setProperty("--fs", cl(pa / 0.15).toFixed(4));
     };
 
     // Scroll: progresso do trilho (0..1) vira o quadro atual e o progresso das cenas.
@@ -225,6 +226,7 @@ export function HeroExperiencia() {
       <Anotacoes on={anot} />
       <Frase />
       <Painel on={painel} carrega={carrega} />
+      <Cartas prog={prog} indice={5} />
       <div className={`container-accyon ${h.grade}`}>
         <div>
           <span className={h.selo} style={{ "--i": 0 } as React.CSSProperties}>

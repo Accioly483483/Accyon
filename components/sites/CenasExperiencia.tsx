@@ -140,3 +140,115 @@ export function Painel({ on, carrega }: { on: boolean; carrega: boolean }) {
     </div>
   );
 }
+
+/* HERO-011 (Biblioteca): pilha de cartas 9:16 que perde uma carta de cada vez (jogada para os
+   lados), e as que sobram, junto com as descartadas, viram um anel elíptico que gira em volta da
+   frase central. Medidas da ficha; o progresso (0..1) vem de fora em prog.current[indice].
+   Ordem: 1, 3, 2 e 9 saem primeiro (escolha do Matheus); depois 4, 5, 6, 7, 8 e 10. */
+const CARTAS = [1, 3, 2, 9, 4, 5, 6, 7, 8, 10];
+const FASES = 6.6;
+const ss = (t: number) => ((t = Math.max(0, Math.min(1, t))), t * t * (3 - 2 * t));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const DY = [0, 15, 32, 48.5, 68.5, 86];
+const DS = [1, 0.954, 0.89, 0.83, 0.738, 0.68];
+
+export function Cartas({ prog, indice }: { prog: React.MutableRefObject<number[]>; indice: number }) {
+  const raiz = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = raiz.current!;
+    const cartas = [...el.querySelectorAll<HTMLElement>(`.${h.carta}`)];
+    const centro = el.querySelector<HTMLElement>(`.${h.cartasCentro}`)!;
+    let raf = 0,
+      ant = -1,
+      L = 0,
+      t0 = performance.now();
+    const pinta = () => {
+      const P = L * FASES;
+      const W = el.clientWidth,
+        H = el.clientHeight;
+      const cw = cartas[0].offsetWidth;
+      const s = W < 768 ? W / 440 : Math.min(W / 960, H / 650, 1.8);
+      // entrada da pilha enquanto o painel sai
+      const ent = ss(P / 0.35);
+      el.style.opacity = String(ent);
+      const fora = Math.min(4, Math.max(0, P - 0.35) / 0.6); // 4 cartas descartadas
+      const anel = ss((P - 2.8) / 1.2),
+        giro = ss((P - 4) / (FASES - 4)) * ((Math.PI * 5) / 6);
+      cartas.forEach((c, i) => {
+        let x = 0,
+          y: number,
+          e: number,
+          rot = 0,
+          op = 1;
+        if (i < 4 && fora > i) {
+          const t = Math.min(1, fora - i),
+            lado = i % 2 ? 1 : -1;
+          x = lado * (W / 2 + cw * 0.8) * ss(t);
+          y = -cw * 0.12 * Math.sin(t * Math.PI);
+          e = 1;
+          rot = lado * 18 * ss(t);
+          op = 1 - ss((t - 0.75) / 0.25);
+        } else {
+          const prof = Math.max(0, i - fora),
+            n = Math.min(4, Math.floor(prof)),
+            f = ss(prof - n);
+          y = (mix(DY[n], DY[n + 1], f) * cw) / 390;
+          e = mix(DS[n], DS[n + 1], f);
+          op = prof > 4 ? 1 - Math.min(1, prof - 4) : 1;
+        }
+        // anel: carta 9:16 encolhe para 96 x s px de largura
+        const a = (i / cartas.length) * Math.PI * 2 + giro,
+          ax = 261 * Math.cos(a) * s,
+          ay = 202.5 * Math.sin(a) * s;
+        x = mix(x, ax, anel);
+        y = mix(y, ay, anel);
+        e = mix(e, (96 * s) / cw, anel);
+        rot = mix(rot, 0, anel);
+        op = mix(op, 1, anel);
+        c.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotate(${rot}deg) scale(${e})`;
+        c.style.opacity = String(op);
+        c.style.zIndex = String(20 - i);
+      });
+      centro.style.opacity = String(ss((anel - 0.65) / 0.35));
+      centro.style.setProperty("--s", String(s));
+      centro.style.transform = `scale(${mix(0.72, 1, ss((anel - 0.65) / 0.35))})`;
+    };
+    const quadro = (t: number) => {
+      const dt = Math.min(t - t0, 100);
+      t0 = t;
+      const alvo = prog.current[indice];
+      L += (alvo - L) * (1 - Math.pow(0.9, dt / 16.67)); // suaviza a rolagem
+      if (Math.abs(alvo - L) < 1e-4) L = alvo;
+      if (L !== ant) {
+        pinta();
+        ant = L;
+      }
+      raf = requestAnimationFrame(quadro);
+    };
+    const ro = new ResizeObserver(pinta);
+    ro.observe(el);
+    raf = requestAnimationFrame(quadro);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [prog, indice]);
+
+  return (
+    <div ref={raiz} className={h.cartas}>
+      {CARTAS.map((n) => (
+        <div key={n} className={h.carta}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/sites/experiencia/cartas/carta-${n}.webp`} alt="" loading="eager" width={540} height={960} />
+        </div>
+      ))}
+      <div className={h.cartasCentro}>
+        <h2>
+          Suas imagens
+          <br />
+          geradas
+        </h2>
+      </div>
+    </div>
+  );
+}
