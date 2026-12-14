@@ -7,9 +7,20 @@ import h from "./hero-exp.module.css";
    longe, passa perto e sobe; no fim os 6 primeiros pousam numa grade (3x2; 2x3 no retrato) e uma
    linha azul se desenha no meio. Mesma curva, câmera e tempos medidos. O progresso alvo (0..1)
    vem de fora em `alvo` (rolagem ou botão "Iniciar"); aqui ele é suavizado por quadro.
-   Cards: aguardando prints reais dos sites (nunca inventar trabalho). */
+   Cards: prints reais de sites feitos pela Accyon (enviados pelo Matheus em 2026-12-14). */
 
-const N = 12; // [PENDENTE] 12 prints reais; os 6 primeiros pousam na grade
+// [arquivo, enquadramento] — os 6 primeiros pousam na grade; o enquadramento guarda o título à vista
+const SITES: [string, string][] = [
+  ["site-1", "left center"],
+  ["site-2", "left center"],
+  ["site-3", "left center"],
+  ["site-4", "center"],
+  ["site-5", "center"],
+  ["site-6", "center"],
+  ["site-7", "center"],
+  ["site-8", "left center"],
+];
+const N = SITES.length;
 
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -71,7 +82,7 @@ export function EspiralCards({ alvo }: { alvo: React.MutableRefObject<number> })
   useEffect(() => {
     const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cards = [...mundo.current!.children] as HTMLElement[];
-    const K = 100;
+    const K = 200; // px por unidade do mundo; o card (2,1 x 1,32) é desenhado a 420 x 264 px para a grade sair nítida
     let W = 1,
       H = 1,
       F = 1,
@@ -190,9 +201,10 @@ export function EspiralCards({ alvo }: { alvo: React.MutableRefObject<number> })
       <div ref={risco} className={h.espRisco} />
       <div ref={cena} className={h.espCena}>
         <div ref={mundo} className={h.espMundo}>
-          {Array.from({ length: N }, (_, i) => (
-            <div key={i} className={h.espCard}>
-              <mark>[PENDENTE: print do site {i + 1}]</mark>
+          {SITES.map(([arq, pos]) => (
+            <div key={arq} className={h.espCard}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/sites/experiencia/sites/${arq}.webp`} alt="" style={{ objectPosition: pos }} loading="eager" />
             </div>
           ))}
         </div>

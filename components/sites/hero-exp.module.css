@@ -298,29 +298,33 @@
 }
 .espCard {
   position: absolute;
-  left: -105px;
-  top: -66px;
-  width: 210px;
-  height: 132px;
-  border-radius: 5px;
+  left: -210px;
+  top: -132px;
+  width: 420px;
+  height: 264px; /* = 2,1 x 1,32 unidades a 200 px (K no EspiralCards) */
+  border-radius: 10px;
   overflow: hidden;
   visibility: hidden;
   backface-visibility: hidden;
   will-change: transform;
-  display: grid;
-  place-items: center;
-  padding: 10px;
-  text-align: center;
-  background: linear-gradient(150deg, #0e2a3c, #07121b);
+  background: #07121b; /* fundo até o print carregar */
   box-shadow: inset 0 0 0 1.5px rgba(12, 152, 222, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.4);
 }
-/* aviso de pendência: amarelo, impossível publicar sem notar */
-.espCard mark {
-  background: #ffe066;
-  color: #1a1400;
-  font: 700 11px/1.3 var(--font-display), sans-serif;
-  padding: 3px 6px;
-  border-radius: 3px;
+.espCard img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* borda azul por cima do print */
+.espCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px rgba(12, 152, 222, 0.5);
+  pointer-events: none;
 }
 .espRisco {
   position: absolute;
