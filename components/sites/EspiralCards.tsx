@@ -6,7 +6,7 @@ import h from "./hero-exp.module.css";
 /* MOTION-047 (Biblioteca), versão CSS 3D da demo: fila de cards corre numa espiral 3D que nasce
    longe, passa perto e sobe; no fim os 6 primeiros pousam numa grade (3x2; 2x3 no retrato) e uma
    linha azul se desenha no meio. Mesma curva, câmera e tempos medidos. O progresso alvo (0..1)
-   vem de fora em `alvo` (rolagem ou botão "Iniciar"); aqui ele é suavizado por quadro.
+   vem de fora em `prog` (rolagem ou botão "Iniciar"); aqui ele é suavizado por quadro.
    Cards: prints reais de sites feitos pela Accyon (enviados pelo Matheus em 2026-12-14). */
 
 // [arquivo, enquadramento] — os 6 primeiros pousam na grade; o enquadramento guarda o título à vista
@@ -73,7 +73,8 @@ function naCurva(d: number): [V, V] {
   return [p, g.map((v) => v / gl)];
 }
 
-export function EspiralCards({ alvo }: { alvo: React.MutableRefObject<number> }) {
+// prog.current[0] = espiral (0..1); prog.current[1] = saída dos cards de cena (0..1)
+export function EspiralCards({ prog }: { prog: React.MutableRefObject<number[]> }) {
   const palco = useRef<HTMLDivElement>(null);
   const cena = useRef<HTMLDivElement>(null);
   const mundo = useRef<HTMLDivElement>(null);
@@ -147,7 +148,9 @@ export function EspiralCards({ alvo }: { alvo: React.MutableRefObject<number> })
       el.style.transform = mat([co * sc, -si * sc, 0], [si * sc, co * sc, 0], [0, 0, 1], [x0 + fx, y0 + fy, -8]);
     };
 
-    let L = parado ? alvo.current : 0,
+    let L = parado ? prog.current[0] : 0,
+      S = 0,
+      pintadoS = -1,
       pintado = -1,
       raf = 0,
       ant = performance.now();
@@ -176,7 +179,17 @@ export function EspiralCards({ alvo }: { alvo: React.MutableRefObject<number> })
     const quadro = (t: number) => {
       const dt = Math.min(t - ant, 100);
       ant = t;
-      const E = alvo.current;
+      const E = prog.current[0];
+      const Sa = prog.current[1];
+      S = parado ? Sa : S + (Sa - S) * (1 - Math.pow(0.88, dt / 16.67));
+      if (Math.abs(Sa - S) < 5e-4) S = Sa;
+      if (S !== pintadoS) {
+        // cards saem de cena: recuam, sobem um pouco e somem
+        const e = S * S * (3 - 2 * S);
+        palco.current!.style.opacity = String(1 - e);
+        palco.current!.style.transform = `translateY(${-6 * e}%) scale(${1 - 0.25 * e})`;
+        pintadoS = S;
+      }
       L = parado ? E : L + (E - L) * (1 - Math.pow(0.91, dt / 16.67));
       if (Math.abs(E - L) < 5e-5) L = E;
       if (L !== pintado) pinta(); // parado no lugar: não mexe no DOM
@@ -194,7 +207,7 @@ export function EspiralCards({ alvo }: { alvo: React.MutableRefObject<number> })
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [alvo]);
+  }, [prog]);
 
   return (
     <div ref={palco} className={h.esp} aria-hidden>

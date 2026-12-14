@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import h from "./hero-exp.module.css";
 import { EspiralCards } from "./EspiralCards";
+import { Anotacoes, Frase, Painel } from "./CenasExperiencia";
 
 /* HERO-015 da Biblioteca, em azul Accyon: linhas de fluxo em canvas, chão em grade que avança,
    título palavra a palavra, botão com reflexo e, no lugar da foto, uma sequência no scroll: o hero
    fica preso e cada trecho de rolagem troca um quadro do gesto "vem cá" (fotos x move 1 a 7).
-   Depois do último quadro: a pessoa sai, depois as palavras saem (próxima animação vem em seguida).
-   O botão "Iniciar" toca a mesma sequência sozinho, rolando a página. */
+   Depois do último quadro: a pessoa sai, depois as palavras saem, e no mesmo palco seguem as cenas:
+   espiral de cards (MOTION-047) > cards saem > anotações à mão (COMP-019) > frase (MOTION-037) >
+   vídeo do painel. O botão "Iniciar" toca tudo sozinho, rolando a página. */
 
 const ANTES = ["Sua", "experiência", "começa"];
 
@@ -21,17 +23,27 @@ const SAI_TEXTO = SEQ.length + 1; // etapa em que as palavras saem
 const ETAPAS = SEQ.length + 2;
 const PASSO = 38; // svh de rolagem por etapa
 const MS_ETAPA = 320; // ritmo do "Iniciar"
-const ESPIRAL = 320; // svh de rolagem da espiral de cards (MOTION-047), depois das etapas do hero
-const MS_ESPIRAL = 6500; // duração da espiral no "Iniciar"
-// fração do trilho ocupada pelas etapas do hero (o resto é da espiral)
-const FR_HERO = ((ETAPAS - 1) * PASSO) / ((ETAPAS - 1) * PASSO + ESPIRAL);
+// Cenas depois do hero, em ordem: [svh de rolagem, ms no "Iniciar"]
+const CENAS: [number, number][] = [
+  [320, 6500], // 0 espiral de cards até a grade
+  [60, 900], // 1 cards saem de cena
+  [150, 4300], // 2 anotações à mão (coreografia ~3,4 s + leitura)
+  [120, 2600], // 3 frase "Seu painel junto de seu Site."
+  [110, 1400], // 4 vídeo do painel (o vídeo segue tocando sozinho)
+];
+const HERO = (ETAPAS - 1) * PASSO; // svh das etapas do hero
+const TOTAL = HERO + CENAS.reduce((a, [v]) => a + v, 0);
+const cl = (v: number) => Math.min(1, Math.max(0, v));
 export function HeroExperiencia() {
   const raiz = useRef<HTMLElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const trilho = useRef<HTMLDivElement>(null);
   const [vivo, setVivo] = useState(false);
   const rafAuto = useRef(0);
-  const espiral = useRef(0); // progresso alvo da espiral (0..1)
+  const prog = useRef<number[]>(CENAS.map(() => 0)); // progresso de cada cena (0..1)
+  const [anot, setAnot] = useState(false);
+  const [painel, setPainel] = useState(false);
+  const [carrega, setCarrega] = useState(false);
   const [q, setQ] = useState(0); // etapa atual (0..6 quadros, 7 sem pessoa, 8 sem palavras)
 
   useEffect(() => {
@@ -112,16 +124,33 @@ export function HeroExperiencia() {
     });
     io.observe(el);
 
-    // Scroll: progresso do trilho (0..1) vira o quadro atual.
+    // Estado das cenas a partir do progresso (rolagem ou "Iniciar").
+    const aplica = () => {
+      const [, , an, fr, pa] = prog.current;
+      setAnot(an > 0.02 && fr < 0.12);
+      setCarrega(fr > 0);
+      setPainel(pa > 0.3);
+      // frase: entra na 1ª metade da cena dela (power4.out) e sai no começo da cena do painel
+      const fe = 1 - Math.pow(1 - cl(fr / 0.55), 5);
+      raiz.current!.style.setProperty("--fe", fe.toFixed(4));
+      raiz.current!.style.setProperty("--fs", cl(pa / 0.3).toFixed(4));
+    };
+
+    // Scroll: progresso do trilho (0..1) vira o quadro atual e o progresso das cenas.
     const tr = trilho.current!;
     let rafS = 0;
     const rola = () => {
       rafS = 0;
       const r = tr.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight || 1)));
-      const ph = Math.min(1, p / FR_HERO);
-      setQ(Math.min(ETAPAS - 1, Math.floor(ph * ETAPAS)));
-      espiral.current = Math.max(0, (p - FR_HERO) / (1 - FR_HERO));
+      const y = p * TOTAL; // posição em svh dentro do trilho
+      setQ(Math.min(ETAPAS - 1, Math.floor(cl(y / HERO) * ETAPAS)));
+      let resto = y - HERO;
+      CENAS.forEach(([v], k) => {
+        prog.current[k] = cl(resto / v);
+        resto -= v;
+      });
+      aplica();
     };
     const pede = () => {
       if (!rafS) rafS = requestAnimationFrame(rola);
@@ -142,31 +171,38 @@ export function HeroExperiencia() {
     };
   }, []);
 
-  // "Iniciar": toca tudo sozinho rolando a página: as etapas do hero em ritmo fixo (troca seca
-  // de quadro, como animação) e depois a espiral, em ritmo constante.
-  // Sem movimento: vai direto ao estado final (sem pessoa, sem palavras, cards na grade).
+  // "Iniciar": toca tudo sozinho rolando a página, trecho a trecho: as etapas do hero em ritmo
+  // fixo (troca seca de quadro, como animação) e cada cena no tempo dela, em ritmo constante.
+  // Sem movimento: vai direto ao estado final (vídeo do painel parado no último quadro).
   const inicia = () => {
     if (!vivo) {
-      espiral.current = 1;
-      return setQ(ETAPAS - 1);
+      prog.current = CENAS.map(() => 1);
+      setQ(ETAPAS - 1);
+      setPainel(true);
+      return;
     }
     const tr = trilho.current!;
     const topo = tr.offsetTop;
-    const extra = tr.offsetHeight - innerHeight;
-    const fimHero = topo + extra * FR_HERO;
-    const fim = topo + extra;
-    const de = scrollY;
-    const durHero = de < fimHero ? Math.max(1, ETAPAS - q) * MS_ETAPA : 0;
-    const durEsp = MS_ESPIRAL * Math.min(1, (fim - Math.max(de, fimHero)) / (fim - fimHero || 1));
-    const t0 = performance.now();
+    const px = (tr.offsetHeight - innerHeight) / TOTAL; // px por svh do trilho
+    // trechos: [fim em px, duração em ms]
+    const trechos: [number, number][] = [[topo + HERO * px, Math.max(1, ETAPAS - q) * MS_ETAPA]];
+    let acc = HERO;
+    for (const [v, ms] of CENAS) trechos.push([topo + (acc += v) * px, ms]);
+    let de = scrollY;
+    let k = trechos.findIndex(([fim]) => fim > de + 1);
+    if (k < 0) return;
+    const ini = k === 0 ? topo : trechos[k - 1][0];
+    let dur = k === 0 ? trechos[0][1] : trechos[k][1] * ((trechos[k][0] - de) / (trechos[k][0] - ini || 1));
+    let t0 = performance.now();
     const passo = (agora: number) => {
-      const t = agora - t0;
-      if (t < durHero) scrollTo(0, de + (fimHero - de) * (t / durHero));
-      else {
-        const u = Math.min(1, (t - durHero) / (durEsp || 1));
-        const ini = Math.max(de, fimHero);
-        scrollTo(0, ini + (fim - ini) * u); // ritmo constante; a espiral já suaviza por quadro
-        if (u >= 1) return;
+      const [fim] = trechos[k];
+      const u = Math.min(1, (agora - t0) / (dur || 1));
+      scrollTo(0, de + (fim - de) * u);
+      if (u >= 1) {
+        if (++k >= trechos.length) return;
+        de = fim;
+        dur = trechos[k][1];
+        t0 = agora;
       }
       rafAuto.current = requestAnimationFrame(passo);
     };
@@ -178,14 +214,17 @@ export function HeroExperiencia() {
   // O trilho já vem do servidor: a foto nasce no tamanho final, sem pulo ao carregar.
   // Com movimento reduzido o CSS desfaz o trilho e o efeito de scroll nem é ligado.
   return (
-    <div ref={trilho} className={h.trilho} style={{ "--n": ETAPAS - 1, "--passo": PASSO + "svh", "--espiral": ESPIRAL + "svh" } as React.CSSProperties}>
+    <div ref={trilho} className={h.trilho} style={{ "--total": TOTAL + "svh" } as React.CSSProperties}>
     <section
       ref={raiz}
       className={`${h.hb} ${vivo ? h.vivo : ""} ${q >= SAI_FOTO ? h.saiFoto : ""} ${q >= SAI_TEXTO ? h.saiTexto : ""}`}
     >
       <canvas ref={cv} className={h.fx} aria-hidden />
       <div className={h.chao} aria-hidden />
-      <EspiralCards alvo={espiral} />
+      <EspiralCards prog={prog} />
+      <Anotacoes on={anot} />
+      <Frase />
+      <Painel on={painel} carrega={carrega} />
       <div className={`container-accyon ${h.grade}`}>
         <div>
           <span className={h.selo} style={{ "--i": 0 } as React.CSSProperties}>
