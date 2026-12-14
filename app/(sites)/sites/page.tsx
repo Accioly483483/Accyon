@@ -92,9 +92,9 @@ export default function SitesPage() {
               Criação de sites sob medida para negócios de qualquer tamanho.
             </p>
             <div id="cta-dobra" className="mt-8">
-              <button type="button" data-abre="form" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
-                Quero conversar sobre meu site
-              </button>
+              <a href="#pacotes" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
+                Ver os pacotes
+              </a>
               <p className="mt-3 text-legenda text-ink-2">
                 Leva menos de 20 segundos. Depois, a conversa continua comigo no WhatsApp.
               </p>
@@ -226,7 +226,7 @@ export default function SitesPage() {
 
       {/* FAQ em pop-up */}
       <Section compact>
-        <div className="text-center">
+        <div id="cta-faq" className="text-center">
           <button type="button" data-abre="faq" data-cta="faq" className={CTA}>
             Perguntas frequentes
           </button>

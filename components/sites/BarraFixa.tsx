@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react";
 import m from "./sites.module.css";
 
-/* Botão fixo no celular: aparece quando o CTA da dobra sai da tela e fica até o fim
-   (o formulário é pop-up, então não há seção final com outro botão). */
+/* Botão fixo no celular: só aparece depois que o botão "Perguntas frequentes" passa da metade
+   da tela e fica até o fim (pedido do Matheus, 2026-12-14). Abre o formulário, que tem a
+   escolha do pacote. */
 export function BarraFixa() {
   const [mostrar, setMostrar] = useState(false);
 
   useEffect(() => {
-    const dobra = document.getElementById("cta-dobra");
-    if (!dobra) return;
-    const io = new IntersectionObserver(([e]) => setMostrar(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(dobra);
+    const faq = document.getElementById("cta-faq");
+    if (!faq) return;
+    // a página acaba antes de o botão sair por cima da tela: "passou" = subiu acima da metade da tela
+    const io = new IntersectionObserver(([e]) => setMostrar(e.isIntersecting || e.boundingClientRect.top < 0), {
+      rootMargin: "0px 0px -50% 0px",
+    });
+    io.observe(faq);
     return () => io.disconnect();
   }, []);
 
@@ -26,7 +30,7 @@ export function BarraFixa() {
       }}
     >
       <button type="button" data-abre="form" data-cta="fixo" tabIndex={mostrar ? 0 : -1} className={`${m.brilho} w-full`}>
-        Quero conversar sobre meu site
+        Escolher pacote
       </button>
     </div>
   );

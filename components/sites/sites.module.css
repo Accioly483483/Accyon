@@ -331,22 +331,24 @@
   .trP { position: relative; left: auto; top: auto; transform: none !important; opacity: 1 !important; flex: none; width: 240px; }
 }
 /* ---------- COMP-017 (exato): card k-card, selo k-badge e cena 16:9 com lista que se monta ---------- */
-.pacGrade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+/* 5 linhas compartilhadas (selo, título, texto, botão, quadro): com subgrid, cada parte dos 3 cartões
+   fica na mesma altura, no computador e no carrossel do celular */
+.pacGrade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 1.25rem; row-gap: 0; }
 /* celular e tablet: carrossel de deslizar, um cartão inteiro e a ponta do próximo (opção B aprovada) */
 @media (max-width: 1023px) {
-  .pacGrade { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  .pacGrade { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(82%, 380px); column-gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin-inline: -1.25rem; padding: 0 1.25rem 0.5rem; scroll-padding-inline: 1.25rem; }
   .pacGrade::-webkit-scrollbar { display: none; }
-  .pacGrade > * { flex: none; width: min(82%, 380px); scroll-snap-align: start; }
+  .pacGrade > * { scroll-snap-align: start; }
   .pacGrade > .vem[data-de] { transform: none; } /* só o fade; deslocar lateral brigaria com a rolagem */
 }
 @media (min-width: 768px) and (max-width: 1023px) { .pacGrade { margin-inline: -2rem; padding-inline: 2rem; scroll-padding-inline: 2rem; } }
-.kCard { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(145, 173, 196, 0.17); border-radius: 1rem;
+.kCard { display: grid; grid-row: span 5; grid-template-rows: subgrid; overflow: hidden; border: 1px solid rgba(145, 173, 196, 0.17); border-radius: 1rem;
   background: #080a10b8; box-shadow: 0 1.5rem 4rem #0000003d; }
-.kCorpo { padding: 1.6rem 1.35rem 1.4rem; }
+.kCorpo { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-items: start; padding: 1.6rem 1.35rem 1.4rem; }
 .kCorpo h3 { margin: 1rem 0 0.55rem; font-size: 1.4rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1.25; color: #f2f3f4; }
 .kCorpo p { color: #e2e6eb9e; font-size: 1rem; line-height: 1.55; max-width: none; }
-.kBadge { display: inline-flex; align-items: center; min-height: 1.55rem; padding: 0.12rem 0.55rem; border: 1px solid rgba(66, 167, 224, 0.42);
+.kBadge { justify-self: start; display: inline-flex; align-items: center; min-height: 1.55rem; padding: 0.12rem 0.55rem; border: 1px solid rgba(66, 167, 224, 0.42);
   border-radius: 0.2rem; color: rgb(66, 167, 224); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.01em; }
 /* altura pelo conteúdo (não 16:9): sem o vão vazio abaixo dos 3 itens */
 .monta { position: relative; margin-top: auto; overflow: hidden; background: #030405; }
