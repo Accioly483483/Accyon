@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import type { Lead } from "@/lib/db-leads";
-import { LEAD_STATUSES } from "@/lib/lead-status";
+import { useConfig } from "./ConfigProvider";
 import { createLead } from "@/app/(admin)/admin/actions";
 
 const input =
@@ -40,6 +40,7 @@ function Modal({
   onClose: () => void;
   onCreated: (l: Lead) => void;
 }) {
+  const { etapas } = useConfig();
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -127,10 +128,10 @@ function Modal({
             <input name="cidade" maxLength={200} className={input} />
           </Campo>
           <Campo label="Etapa" className="col-span-2">
-            <select name="status" defaultValue="novo" className={input}>
-              {LEAD_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
+            <select name="status" defaultValue={etapas[0]?.slug} className={input}>
+              {etapas.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.nome}
                 </option>
               ))}
             </select>

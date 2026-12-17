@@ -4,7 +4,7 @@ Site institucional/comercial (landing pages) + painel admin de leads.
 
 - **Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS v3 · Supabase · Vercel
 - **LPs:** identidade do Accyon Brand Book (dark, Space Grotesk + IBM Plex Mono, Azul de Sinal). Multi-step forms.
-- **Painel admin (`/login`, `/admin`):** design system v4 (dual-mode dark/light, OKLCH). Abas: Leads, Kanban e Biblioteca. Fonte do painel (Hanken Grotesk) hospedada em `app/(admin)/fonts` via `next/font/local`.
+- **Painel admin (`/login`, `/admin`):** design system v4 (dual-mode dark/light, OKLCH). Abas: Dashboard, Leads, Kanban, Biblioteca e Configurações. Fonte do painel (Hanken Grotesk) hospedada em `app/(admin)/fonts` via `next/font/local`.
 
 ## Rodar local
 
@@ -13,6 +13,13 @@ npm install
 cp .env.example .env.local   # e preencher as chaves do Supabase
 npm run dev
 ```
+
+## Funil, etiquetas e campos (migration `0005`)
+
+- Etapas do Kanban em `accyon_etapas` (slug gravado em `accyon_leads.status`; tipo aberta/ganho/perdido alimenta conversão e valores). Criar, renomear, cor, tipo, mover e excluir pelo "⋯" de cada coluna e "+ Etapa". Excluir pede para onde vão as leads.
+- Etiquetas (`accyon_etiquetas`) e campos (`accyon_campos`; tipos texto, texto longo, número, Valor (R$), data, lista, botões, caixas, sim/não, link) em `/admin/configuracoes`. Valores na lead: `etiquetas uuid[]` e `campos jsonb` (`{id do campo: valor}`), editados na ficha do contato; "no card" mostra no Kanban.
+- Configuração lida no layout do painel (`lib/db-config.ts`) e distribuída por `components/admin/ConfigProvider.tsx`. Ações em `app/(admin)/admin/config-actions.ts` (valida valor por tipo; link só http/https).
+- Dashboard (`/admin/dashboard?p=7|30|90|tudo`): totais, conversão, ticket médio e R$ por etapa (soma dos campos Valor), séries no tempo, origem, etiqueta, nicho, cidade, campos de escolha e Biblioteca por categoria.
 
 ## Biblioteca de padrões (`/admin/biblioteca`)
 

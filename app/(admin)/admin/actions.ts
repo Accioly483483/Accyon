@@ -3,8 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/require-admin";
-import { isLeadStatus } from "@/lib/lead-status";
 import type { Lead } from "@/lib/db-leads";
+
+/** Etapa existe em accyon_etapas? */
+async function etapaExiste(slug: string) {
+  const { data } = await supabaseAdmin
+    .from("accyon_etapas")
+    .select("slug")
+    .eq("slug", String(slug ?? ""))
+    .maybeSingle();
+  return !!data;
+}
 
 export interface NovoLead {
   nome: string;
@@ -25,7 +34,7 @@ export async function createLead(
   const t = (s: unknown, max = 200) => String(s ?? "").trim().slice(0, max);
   const nome = t(input.nome);
   if (!nome) return { error: "Informe o nome." };
-  if (!isLeadStatus(input.status)) return { error: "Etapa inválida." };
+  if (!(await etapaExiste(input.status))) return { error: "Etapa inválida." };
   const email = t(input.email).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { error: "E-mail inválido." };
@@ -82,7 +91,7 @@ export async function updateLeadStatus(
   status: string,
 ): Promise<{ error?: string }> {
   await requireAdmin();
-  if (!isLeadStatus(status)) return { error: "Status inválido." };
+  if (!(await etapaExiste(status))) return { error: "Etapa inválida." };
 
   const { error } = await supabaseAdmin
     .from("accyon_leads")

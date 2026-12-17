@@ -18,6 +18,8 @@ export interface Lead extends LeadInput {
   created_at: string;
   status: string;
   notas?: string;
+  etiquetas?: string[]; // ids de accyon_etiquetas
+  campos?: Record<string, unknown>; // { id do campo: valor }
 }
 
 /**

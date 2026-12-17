@@ -14,9 +14,16 @@ import {
   Tag,
   FileText,
   StickyNote,
+  Tags,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { Lead } from "@/lib/db-leads";
-import { statusLabel } from "@/lib/lead-status";
+
+/** Só o que mudou na lead; quem guarda a lista mescla. */
+export type LeadPatch = Partial<Lead> & { id: string };
+import { etapaDe } from "@/lib/lead-status";
+import { useConfig } from "./ConfigProvider";
+import { EditorCampos, EditorEtiquetas } from "./LeadExtras";
 import { BriefingMarkdown } from "./BriefingMarkdown";
 import { NovoLead } from "./NovoLead";
 import { updateLeadNotas } from "@/app/(admin)/admin/actions";
@@ -103,6 +110,8 @@ export const fmtPhone = (d: string) => {
 type SortKey = "created_at" | "form_slug" | "nome" | "empresa";
 
 export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
+  const { etapas } = useConfig();
+  const statusLabel = (s: string) => etapaDe(etapas, s)?.nome ?? s;
   const [leads, setLeads] = useState(initial);
   const [q, setQ] = useState("");
   const [origem, setOrigem] = useState("");
@@ -426,7 +435,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
         <TechModal
           lead={detail}
           onClose={() => setDetail(null)}
-          onSaved={(l) => setLeads((ls) => ls.map((x) => (x.id === l.id ? l : x)))}
+          onSaved={(p) => setLeads((ls) => ls.map((x) => (x.id === p.id ? { ...x, ...p } : x)))}
         />
       )}
     </div>
@@ -477,7 +486,7 @@ export function TechModal({
 }: {
   lead: Lead;
   onClose: () => void;
-  onSaved?: (lead: Lead) => void;
+  onSaved?: (patch: LeadPatch) => void;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -491,6 +500,7 @@ export function TechModal({
     };
   }, [onClose]);
 
+  const { etapas } = useConfig();
   const m = (lead.metadata ?? {}) as Record<string, string>;
   const utms = Object.entries(lead.utms ?? {});
   const briefing = String((lead.respostas ?? {})["Briefing"] ?? "").trim();
@@ -573,7 +583,13 @@ export function TechModal({
           </Field>
           <Field label="Empresa">{lead.empresa}</Field>
           <Field label="Origem">{lead.form_slug}</Field>
-          <Field label="Status">{statusLabel(lead.status)}</Field>
+          <Field label="Status">{etapaDe(etapas, lead.status)?.nome ?? lead.status}</Field>
+        </Section>
+        <Section icon={<Tags size={14} />} title="Etiquetas">
+          <EditorEtiquetas lead={lead} onSaved={onSaved} />
+        </Section>
+        <Section icon={<SlidersHorizontal size={14} />} title="Campos">
+          <EditorCampos lead={lead} onSaved={onSaved} />
         </Section>
         <Section icon={<ClipboardList size={14} />} title="Serviços de interesse">
           <ul className="list-inside list-disc text-[var(--ink)]">
@@ -643,7 +659,7 @@ export function TechModal({
   );
 }
 
-function Notas({ lead, onSaved }: { lead: Lead; onSaved?: (lead: Lead) => void }) {
+function Notas({ lead, onSaved }: { lead: Lead; onSaved?: (patch: LeadPatch) => void }) {
   const [texto, setTexto] = useState(lead.notas ?? "");
   const [salvo, setSalvo] = useState(lead.notas ?? "");
   const [msg, setMsg] = useState("");
@@ -656,7 +672,7 @@ function Notas({ lead, onSaved }: { lead: Lead; onSaved?: (lead: Lead) => void }
       if (res.error) return setMsg(res.error);
       setSalvo(texto);
       setMsg("Salvo");
-      onSaved?.({ ...lead, notas: texto });
+      onSaved?.({ id: lead.id, notas: texto });
     });
   }
 

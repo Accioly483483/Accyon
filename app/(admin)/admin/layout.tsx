@@ -3,6 +3,8 @@ import { ThemeToggle } from "@/components/admin/ThemeToggle";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { signOut } from "@/app/(admin)/login/actions";
 import { requireAdmin } from "@/lib/require-admin";
+import { getConfig } from "@/lib/db-config";
+import { ConfigProvider } from "@/components/admin/ConfigProvider";
 
 export default async function AdminShell({
   children,
@@ -10,6 +12,7 @@ export default async function AdminShell({
   children: React.ReactNode;
 }) {
   const email = await requireAdmin();
+  const { error: configError, ...config } = await getConfig();
 
   return (
     <main className="min-h-[100dvh]">
@@ -38,7 +41,14 @@ export default async function AdminShell({
 
       <div className="md:flex">
         <AdminNav />
-        <div className="min-w-0 flex-1 px-6 py-6">{children}</div>
+        <div className="min-w-0 flex-1 px-6 py-6">
+          {configError && (
+            <p className="mb-4 rounded-[10px] bg-[var(--danger-bg)] px-4 py-3 text-[0.85rem] text-[var(--danger)]">
+              Configuração do painel indisponível ({configError}). A migration 0005 já foi rodada no Supabase?
+            </p>
+          )}
+          <ConfigProvider value={config}>{children}</ConfigProvider>
+        </div>
       </div>
     </main>
   );

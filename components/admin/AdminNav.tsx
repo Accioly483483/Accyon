@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, Columns3, LibraryBig } from "lucide-react";
+import { Users, Columns3, LibraryBig, LayoutDashboard, Settings } from "lucide-react";
 
 const ITEMS = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin", label: "Leads", icon: Users },
   { href: "/admin/kanban", label: "Kanban", icon: Columns3 },
   { href: "/admin/biblioteca", label: "Biblioteca", icon: LibraryBig },
+  { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
 ];
 
 /** Sidebar no desktop; vira barra de abas no celular. */
