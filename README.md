@@ -19,6 +19,8 @@ npm run dev
 - Etapas do Kanban em `accyon_etapas` (slug gravado em `accyon_leads.status`; tipo aberta/ganho/perdido alimenta conversão e valores). Criar, renomear, cor, tipo, mover e excluir pelo "⋯" de cada coluna e "+ Etapa". Excluir pede para onde vão as leads.
 - Etiquetas (`accyon_etiquetas`) e campos (`accyon_campos`; tipos texto, texto longo, número, Valor (R$), data, lista, botões, caixas, sim/não, link) em `/admin/configuracoes`. Valores na lead: `etiquetas uuid[]` e `campos jsonb` (`{id do campo: valor}`), editados na ficha do contato; "no card" mostra no Kanban.
 - Configuração lida no layout do painel (`lib/db-config.ts`) e distribuída por `components/admin/ConfigProvider.tsx`. Ações em `app/(admin)/admin/config-actions.ts` (valida valor por tipo; link só http/https).
+- Pendências: no menu "⋯" da etapa a lixeira quebra para a 2ª linha (cosmético); ids de etiqueta/campo excluídos ficam órfãos nas leads (ignorados; limpar com SQL se pesar); novas métricas do Dashboard o usuário pede depois.
+- Testar local: a sessão do painel no Chrome vale para qualquer porta de `localhost` (cookie é por host), então `next dev -p 3100` abre logado sem digitar senha.
 - Dashboard (`/admin/dashboard?p=7|30|90|tudo`): totais, conversão, ticket médio e R$ por etapa (soma dos campos Valor), séries no tempo, origem, etiqueta, nicho, cidade, campos de escolha e Biblioteca por categoria.
 
 ## Biblioteca de padrões (`/admin/biblioteca`)
@@ -66,7 +68,7 @@ Regras de design, copy e formulários ficam em `../Estruturação/` (fora deste 
 5. Contato + institucionais (glossário, privacidade) — **feito**
 6. Camada SEO/GEO (JSON-LD, robots, sitemap, llms.txt) — **feito**
 7. Performance (PageSpeed/GTmetrix)
-8. Painel admin — **feito** (Leads, Kanban, Biblioteca)
+8. Painel admin — **feito** (Dashboard, Leads, Kanban com etapas editáveis, Biblioteca, Configurações; no ar desde 2026-12-17)
 9. Entrega
 
 Sem blog: escopo removido pelo usuário na Fase 6.
