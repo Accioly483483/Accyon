@@ -310,7 +310,7 @@ function EtapaForm({
   const campo =
     "w-full rounded-[6px] border border-[var(--line-2)] bg-[var(--surface)] px-2 py-1 text-[0.78rem] text-[var(--ink)] outline-none focus:border-[var(--sinal)]";
   const botao =
-    "rounded-[6px] border border-[var(--line-2)] px-2 py-1 text-[0.75rem] text-[var(--ink-2)] hover:text-[var(--ink)] disabled:opacity-40";
+    "rounded-[6px] border border-[var(--line-2)] px-1.5 py-1 text-[0.75rem] text-[var(--ink-2)] hover:text-[var(--ink)] disabled:opacity-40";
 
   function salvar(e: React.FormEvent) {
     e.preventDefault();
@@ -342,7 +342,7 @@ function EtapaForm({
           <option key={t.value} value={t.value}>{t.label}</option>
         ))}
       </select>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1">
         <button type="submit" disabled={pending} className="rounded-[6px] bg-[var(--sinal)] px-2.5 py-1 text-[0.75rem] font-medium text-[var(--sinal-fg)] disabled:opacity-50">
           {pending ? "Salvando..." : "Salvar"}
         </button>
