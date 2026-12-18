@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import m from "./sites.module.css";
 
 /* Botão fixo no celular: só aparece depois que o botão "Perguntas frequentes" passa da metade
-   da tela e fica até o fim (pedido do Matheus, 2026-12-14). Abre o formulário, que tem a
-   escolha do pacote. */
+   da tela e fica até o fim (pedido do Matheus, 2026-12-14). Leva para a seção "Escolha o seu
+   pacote" (2026-12-17). */
 export function BarraFixa() {
   const [mostrar, setMostrar] = useState(false);
 
@@ -29,9 +29,9 @@ export function BarraFixa() {
         paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))",
       }}
     >
-      <button type="button" data-abre="form" data-cta="fixo" tabIndex={mostrar ? 0 : -1} className={`${m.brilho} w-full`}>
+      <a href="#pacotes" data-cta="fixo" tabIndex={mostrar ? 0 : -1} className={`${m.brilho} w-full`}>
         Escolher pacote
-      </button>
+      </a>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Inter } from "next/font/google";
-import m from "@/components/sites/sites.module.css";
 import { ForaDaExperiencia } from "@/components/sites/ForaDaExperiencia";
 
 /* LP de criação de sites (sites.accyon.com.br). Layout próprio: cabeçalho enxuto,
@@ -21,15 +20,14 @@ export default function SitesLayout({ children }: { children: React.ReactNode })
       style={{ "--font-mono": "var(--font-display)" } as React.CSSProperties}
     >
       <ForaDaExperiencia>
-      <header className="border-b border-line">
-        <div className="container-accyon flex h-16 items-center justify-between md:h-20">
+      {/* no celular a foto do topo ocupa a tela inteira: sem cabeçalho. No computador o
+          cabeçalho fica solto, sem faixa, por cima da foto do topo: só o logo (2026-12-17). */}
+      <header className="absolute inset-x-0 top-0 z-20 hidden lg:block">
+        <div className="container-accyon flex h-16 items-center justify-between md:h-20 lg:!max-w-none lg:!px-[4vw]">
           <Link href="#topo" className="flex items-center" aria-label="Accyon, início">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/accyon-lockup.png" alt="Accyon" className="h-6 w-auto md:h-7" />
           </Link>
-          <a href="#video" data-cta="topo" className={`${m.brilho} !hidden md:!inline-flex`}>
-            Ver os pacotes
-          </a>
         </div>
       </header>
       </ForaDaExperiencia>

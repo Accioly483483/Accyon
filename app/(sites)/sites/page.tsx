@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "@/components/Section";
 import { Container } from "@/components/Container";
-import { Eyebrow } from "@/components/Eyebrow";
 import { Reveal } from "@/components/Reveal";
 import { SitesLeadForm } from "@/components/sites/SitesLeadForm";
 import { BarraFixa } from "@/components/sites/BarraFixa";
@@ -78,36 +77,30 @@ const FAQ: [string, string][] = [
 export default function SitesPage() {
   return (
     <>
-      {/* 1. Topo: no computador, HERO-012 (celular com telas de exemplo); no celular, vídeo 1214 de fundo */}
-      <section className={`${m.hero} pb-24 pt-12 md:pb-32 md:pt-20`}>
-        <Container className="grid items-center gap-12 lg:grid-cols-[1.25fr_.75fr] lg:gap-14">
-          <div className="max-w-[46rem]">
-            <Eyebrow>Criação de sites sob medida</Eyebrow>
-            <h1 className="mt-5 text-[clamp(2rem,6vw,3.75rem)] font-medium leading-[1.05] tracking-[-0.03em] text-ink">
-              Quando pesquisam o seu serviço no Google, encontra você ou seus concorrentes?
+      {/* 1. Topo: foto do Matheus de fundo (horizontal no computador, vertical no celular).
+          Celular: foto em tela cheia, texto centralizado embaixo, borda inferior arredondada.
+          Computador: foto centralizada na tela inteira, sob o cabeçalho solto; texto no alto à esquerda. */}
+      <section className={`${m.hero} flex items-end pb-12 pt-12 max-lg:rounded-b-[2rem] lg:min-h-[100svh] lg:items-start lg:pb-16 lg:pt-44`}>
+        <Container className="w-full lg:!max-w-none lg:!px-[4vw]">
+          <div className="mx-auto max-w-[46rem] text-center lg:mx-0 lg:max-w-[30rem] lg:text-left">
+            <h1 className="text-[clamp(1.6rem,5vw,2.4rem)] font-medium leading-[1.05] tracking-[-0.03em] text-ink lg:text-[clamp(2rem,2.6vw,2.75rem)]">
+              SEU PRÓXIMO CLIENTE PODE ESTAR A UM CLIQUE DE DISTÂNCIA.
             </h1>
-            <p className="mt-6 max-w-measure text-corpo text-ink-2">
-              Me diz, como seu futuro cliente sabe o trabalho que você faz?
-              <br />
-              Criação de sites sob medida para negócios de qualquer tamanho.
+            <p className="mx-auto mt-4 max-w-measure text-[0.95rem] leading-snug text-ink-2 lg:mx-0 lg:max-w-[22rem] lg:text-base">
+              Experiências digitais que valorizam seu negócio, marcam presença digital e impulsionam suas vendas.
             </p>
-            <div id="cta-dobra" className="mt-8">
-              <a href="#video" data-cta="dobra" className={`${CTA} w-full sm:w-auto`}>
+            <div id="cta-dobra" className="mt-6">
+              <a href="#video" data-cta="dobra" className={`${CTA} !min-h-[2.75rem] !px-6`}>
                 Ver os pacotes
               </a>
-              <p className="mt-3 text-legenda text-ink-2">
-                Leva menos de 20 segundos. Depois, a conversa continua comigo no WhatsApp.
-              </p>
             </div>
           </div>
-          {/* coluna vazia no computador: o celular do vídeo ocupa este lado */}
-          <div className="hidden lg:block lg:w-full" />
           <div className={m.heroVideo}>
-            {/* source com media: cada tela baixa só o seu vídeo; a capa vem do CSS */}
-            <video autoPlay muted loop playsInline aria-hidden>
-              <source src="/sites/hero/busca.mp4" type="video/mp4" media="(max-width: 1023px)" />
-              <source src="/sites/hero/busca-desktop.mp4" type="video/mp4" media="(min-width: 1024px)" />
-            </video>
+            {/* foto do Matheus: horizontal no computador, vertical no celular (cada tela baixa só a sua) */}
+            <picture>
+              <source srcSet="/sites/hero/matheus-desktop.webp" media="(min-width: 1024px)" />
+              <img src="/sites/hero/matheus-mobile.webp" alt="" fetchPriority="high" />
+            </picture>
           </div>
         </Container>
       </section>
