@@ -81,7 +81,7 @@ export function HeroIris() {
         </div>
         <div className={s.rodape}>
           <p className={s.sub}>
-            Estruturação de processos comerciais, Redes Sociais e vendas.
+            Estruturação de Processos Comerciais, Redes Sociais e Vendas.
           </p>
           <div className={s.acoes}>
             <EspecialistaButton arrow className="font-semibold" />
