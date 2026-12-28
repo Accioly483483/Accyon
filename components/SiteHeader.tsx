@@ -9,6 +9,7 @@ import { OpenLeadModalButton } from "./OpenLeadModalButton";
 const NAV = [
   { label: "Home", href: "/" },
   { label: "Soluções", href: "/solucoes" },
+  { label: "Sites", href: "https://sites.accyon.com.br" },
   { label: "Como funciona", href: "/#como-funciona" },
   { label: "Quem somos", href: "/#quem-somos" },
   { label: "FAQ", href: "/faq" },
