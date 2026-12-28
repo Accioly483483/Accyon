@@ -1,4 +1,4 @@
-/* Soluções da Accyon. Fonte única: modal "Soluções e nichos" (Home), página
+/* Soluções da Accyon. Fonte única: página
    /solucoes (cada item vira uma seção com âncora #slug) e llms.txt/llms-full.txt.
    `textos`: parágrafos da seção; o primeiro é o destaque. */
 

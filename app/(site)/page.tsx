@@ -1,12 +1,10 @@
-import { Container } from "@/components/Container";
-import { Eyebrow } from "@/components/Eyebrow";
-import { Button } from "@/components/Button";
-import { OpenLeadModalButton } from "@/components/OpenLeadModalButton";
+import { EspecialistaButton } from "@/components/EspecialistaButton";
+import { HeroIris } from "@/components/HeroIris";
 import { Section } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
 import { InfraDiagram } from "@/components/InfraDiagram";
-import { SolucoesNichosModal } from "@/components/NichosModal";
-import { Pipoca } from "@/components/Pipoca";
+import { EspecialidadesModal } from "@/components/EspecialidadesModal";
+import { CartasEspecialidades } from "@/components/CartasEspecialidades";
 import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
 import { graph, webPageNode } from "@/lib/schema";
@@ -38,88 +36,14 @@ export default function Home() {
           ),
         ])}
       />
-      <Hero />
+      <HeroIris />
       <OrdemEscondida />
-      <Problema />
+      <CartasEspecialidades />
       <Infraestrutura />
       <Frentes />
       <CtaEForm />
       <QuemSomos />
     </>
-  );
-}
-
-/* ============================ HERO (§06) ============================ */
-function Hero() {
-  return (
-    <section className="hero-video relative isolate -mt-16 flex min-h-[85svh] items-center overflow-hidden pb-16 pt-32 md:-mt-20 md:pt-36">
-      {/* MP4 tem cor marcada como BT.601 (tom do player do Windows): sem a marca, o Chrome mudava o tom
-          ao alternar entre overlay de hardware (parado) e composição (scroll). */}
-      <video
-        aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-        src="/videos/net-connect1.mp4?v=3"
-        poster="/videos/net-connect1-poster.jpg?v=2"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-      />
-      <div aria-hidden className="hero-video-overlay absolute inset-0 -z-10" />
-      <Container>
-        <div>
-          <div className="max-w-[46rem]">
-            <Eyebrow>Infraestrutura operacional e comercial</Eyebrow>
-            <h1 className="mt-3 text-[clamp(2.25rem,5.2vw,4rem)] font-medium leading-[1.04] tracking-[-0.02em] text-ink">
-              Sua empresa já funciona. Mas ela pode performar{" "}
-              <span className="text-sinal">ainda melhor</span>.
-            </h1>
-            <p className="mt-4 max-w-[36rem] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-snug text-ink-2">
-              Estruturação completa de processos operacionais e de vendas.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-4">
-              <OpenLeadModalButton variant="primary" arrow className="font-semibold">
-                Falar com especialista
-              </OpenLeadModalButton>
-              <Button href="/#como-funciona" variant="ghost">
-                Entender como funciona
-              </Button>
-            </div>
-            <p className="mono mt-3 text-legenda text-ink-2">
-              Projetos sob medida · Para empresas e empreendedores · Respeitando suas particularidades
-            </p>
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-/* ========================== PROBLEMA (§07) ========================== */
-function Problema() {
-  return (
-    <Section
-      title={
-        <>
-          Sua empresa não está parada. Talvez só desacelere nas{" "}
-          <span className="text-sinal">pequenas coisas</span>.
-        </>
-      }
-      compact
-    >
-      <Pipoca />
-      <p className="mt-4 max-w-measure text-corpo text-ink-2">
-        Isoladamente não parece nada grave. Mas no decorrer dos dias fica
-        perceptível.
-      </p>
-      <Reveal>
-        <p className="mt-5 max-w-[48ch] text-subtitulo text-ink">
-          O problema não é falta de esforço. É não possuir a{" "}
-          <span className="text-sinal">estrutura certa</span>.
-        </p>
-      </Reveal>
-    </Section>
   );
 }
 
@@ -129,23 +53,15 @@ function OrdemEscondida() {
     <Section
       title={
         <>
-          Toda operação tem uma <span className="text-sinal">ordem</span>.
-          Nós encontramos a <span className="text-sinal">sua</span>.
+          Sua vitrine começa <span className="text-sinal">aqui</span>.
         </>
       }
+      intro="Posicionamento e clareza de forma estratégica."
       surface
     >
-      <p className="max-w-measure text-corpo text-ink-2">
-        Quando o caminho é claro, fica mais fácil decidir o que deve ser
-        organizado, conectado ou automatizado.
-      </p>
-
-      <p className="mt-6 max-w-measure text-corpo text-ink-2">
-        Clique aqui e confira nossas especialidades:
-      </p>
-
-      <div className="mt-6">
-        <SolucoesNichosModal />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <p className="text-corpo text-ink-2">Clique aqui e confira nossas</p>
+        <EspecialidadesModal />
       </div>
     </Section>
   );
@@ -160,20 +76,13 @@ function Infraestrutura() {
       title={
         <>
           A <span className="text-sinal">infraestrutura</span> que sua
-          operação precisa.
+          marca precisa.
         </>
       }
       surface
       compact
     >
-      <p className="max-w-measure text-corpo text-ink-2">
-        Identificar, organizar, conectar, automatizar, visualizar e
-        acompanhar. Cada etapa entra onde a operação precisa, conectada com a
-        próxima.
-      </p>
-      <div className="mt-6">
-        <InfraDiagram />
-      </div>
+      <InfraDiagram />
       <p className="mt-6 max-w-measure text-corpo text-ink-2">
         A tecnologia varia. O objetivo não. Construir uma operação mais clara,
         conectada e capaz de avançar.
@@ -188,7 +97,6 @@ function Frentes() {
   return (
     <Section
       id="como-funciona"
-      eyebrow="Como funciona"
       title="Nosso processo:"
     >
       <Reveal as="ol" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -216,28 +124,18 @@ function CtaEForm() {
   return (
     <Section
       id="formulario"
-      eyebrow="Próxima etapa"
-      title={
-        <>
-          Faça agora o seu{" "}
-          <span className="text-sinal">trabalho fluir</span> e suas{" "}
-          <span className="text-sinal">vendas aumentarem</span>.
-        </>
-      }
       surface
       compact
     >
       <div className="border border-line p-6 md:p-8">
-        <p className="text-subtitulo text-ink">
-          Conte um pouco sobre sua operação.
-        </p>
+        <h2 className="max-w-measure text-titulo font-medium text-ink">
+          Faça agora o seu <span className="text-sinal">trabalho fluir</span> e suas{" "}
+          <span className="text-sinal">vendas aumentarem</span>.
+        </h2>
         <p className="mb-7 mt-3 max-w-measure text-corpo text-ink-2">
-          Queremos entender onde sua operação está hoje e o que está
-          impedindo seu trabalho de fluir como poderia.
+          Se torne o especialista da sua rede.
         </p>
-        <OpenLeadModalButton variant="primary" arrow className="font-semibold">
-          Falar com especialista
-        </OpenLeadModalButton>
+        <EspecialistaButton arrow className="font-semibold" />
         <p className="mono mt-6 text-legenda text-ink-2">
           Projeto sob medida · A depender das suas particularidades
         </p>

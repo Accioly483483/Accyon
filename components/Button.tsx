@@ -63,7 +63,7 @@ export function Button(props: AsLink | AsButton) {
         {inner}
       </Link>
     ) : (
-      <a href={props.href} className={cls} rel="noopener noreferrer">
+      <a href={props.href} className={cls} target="_blank" rel="noopener noreferrer">
         {inner}
       </a>
     );

@@ -221,13 +221,6 @@
   fill: var(--ink-2);
   transition: fill 0.4s;
 }
-.infra-diagram .iz-desc {
-  font-family: var(--font-mono), monospace;
-  font-size: 10.5px;
-  fill: var(--ink-2);
-  opacity: 0.55;
-  transition: opacity 0.4s;
-}
 .infra-diagram .iz-ring {
   fill: var(--surface);
   stroke: var(--line-2);
@@ -250,9 +243,6 @@
 .infra-diagram.iz-v .iz-nome {
   font-size: 18px;
 }
-.infra-diagram.iz-v .iz-desc {
-  font-size: 12.5px;
-}
 .infra-diagram .on .iz-num,
 .infra-diagram .on .iz-dot {
   fill: var(--sinal);
@@ -262,9 +252,6 @@
 }
 .infra-diagram .on.iz-destaque .iz-nome {
   fill: var(--sinal); /* único nome que acende em azul */
-}
-.infra-diagram .on .iz-desc {
-  opacity: 1;
 }
 .infra-diagram .on .iz-ring {
   stroke: var(--sinal);
@@ -279,27 +266,6 @@
 @media (prefers-reduced-motion: reduce) {
   .infra-diagram .on .iz-halo {
     animation: none;
-  }
-}
-
-/* Hero com vídeo de fundo (net-connect1). Overlay na cor do Painel garante
-   leitura e funde a base do hero com a seção seguinte. */
-.hero-video {
-  background: var(--bg) url("/videos/net-connect1-poster.jpg?v=2") center / cover;
-}
-/* Vídeo não opaco não vira overlay de hardware: no Windows, o Chrome desenhava
-   o vídeo promovido por cima da película (sumia parado, voltava no scroll). */
-.hero-video video {
-  opacity: 0.99;
-}
-.hero-video-overlay {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--bg) 68%, transparent) 0%, transparent 100%),
-    linear-gradient(180deg, transparent 60%, var(--surface) 100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-video video {
-    display: none;
   }
 }
 

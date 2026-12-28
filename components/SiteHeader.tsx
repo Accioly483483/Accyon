@@ -4,16 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "@/lib/clsx";
-import { OpenLeadModalButton } from "./OpenLeadModalButton";
+import { EspecialistaButton } from "./EspecialistaButton";
 
 const NAV = [
   { label: "Home", href: "/" },
-  { label: "Soluções", href: "/solucoes" },
   { label: "Sites", href: "https://sites.accyon.com.br" },
   { label: "Como funciona", href: "/#como-funciona" },
   { label: "Quem somos", href: "/#quem-somos" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Contato", href: "/contato" },
 ];
 
 export function SiteHeader() {
@@ -61,7 +58,7 @@ export function SiteHeader() {
         className={clsx(
           "sticky top-0 z-40 transition-colors duration-200 ease-out",
           scrolled
-            ? "border-b border-line bg-bg/85 backdrop-blur"
+            ? "border-b border-line bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] backdrop-blur"
             : "border-b border-transparent bg-transparent",
         )}
       >
@@ -90,9 +87,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden lg:block">
-            <OpenLeadModalButton variant="primary">
-              Falar com especialista
-            </OpenLeadModalButton>
+            <EspecialistaButton />
           </div>
 
           <button
@@ -129,7 +124,7 @@ export function SiteHeader() {
       {/* overlay mobile */}
       <div
         className={clsx(
-          "fixed inset-0 z-30 bg-bg/95 backdrop-blur transition-opacity duration-300 lg:hidden",
+          "fixed inset-0 z-30 bg-[color-mix(in_srgb,var(--bg)_95%,transparent)] backdrop-blur transition-opacity duration-300 lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
@@ -154,9 +149,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="mt-4" onClickCapture={() => setOpen(false)}>
-            <OpenLeadModalButton variant="primary" arrow className="font-semibold">
-              Falar com especialista
-            </OpenLeadModalButton>
+            <EspecialistaButton arrow className="font-semibold" />
           </div>
         </nav>
       </div>

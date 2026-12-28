@@ -1,0 +1,151 @@
+.secao {
+  height: 300svh; /* 100% de tela + 200% de rolagem presa */
+}
+.palco {
+  --x: 50%;
+  --y: 50%;
+  --r: 0px; /* raio de fora da onda */
+  --furo: 0px; /* raio de dentro: por ele o fundo escuro volta */
+  --lente: 0;
+  --recuo: 0; /* 0 = pessoa cobre "você"; 1 = recuou e a palavra aparece */
+  --h: max(100svh, 560px);
+  --fs: min(15.2vw, var(--h) * 0.105); /* corpo do título */
+  --topo: calc(5rem + var(--h) * 0.015);
+  --lh: 0.95;
+  /* topo da figura: no início, no pé de "comunicando"; no fim, abaixo de "você." */
+  --t0: calc(var(--topo) + 1.86 * var(--lh) * var(--fs));
+  --t1: max(var(--topo) + 3 * var(--lh) * var(--fs), var(--h) * 0.4);
+  /* altura no início: chega à base da tela e a cabeça é mais larga que a palavra */
+  --a0: max(var(--h) - var(--t0), var(--fs) * 6.8);
+  --a1: calc(var(--h) - var(--t1));
+  position: sticky;
+  top: 0;
+  height: var(--h);
+  overflow: hidden;
+  isolation: isolate;
+  /* luz atrás da figura: separa a jaqueta preta do fundo */
+  background:
+    radial-gradient(circle at var(--x) var(--y), color-mix(in srgb, var(--sinal) 45%, transparent), transparent min(60vw, 60svh)),
+    var(--bg);
+}
+.titulo {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--topo);
+  text-align: center;
+  font-weight: 500;
+  font-size: var(--fs);
+  line-height: var(--lh);
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+/* Coberta pela pessoa no início: sem isto sobram pontas do "v" e do "ê" atrás do cabelo. */
+.voce {
+  opacity: min(1, var(--recuo) * 12);
+}
+.iris {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: circle(var(--r) at var(--x) var(--y));
+  mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--furo), #000 calc(var(--furo) + 1px));
+  background:
+    repeating-radial-gradient(circle at var(--x) var(--y), transparent 0 72px, rgb(255 255 255 / 0.07) 72px 120px),
+    radial-gradient(circle at var(--x) var(--y), rgb(255 255 255 / 0.16), transparent 46%),
+    color-mix(in srgb, var(--sinal) 88%, #000);
+}
+.dentro {
+  z-index: 2;
+  color: var(--bg);
+  clip-path: circle(var(--r) at var(--x) var(--y));
+  mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--furo), #000 calc(var(--furo) + 1px));
+}
+.figura {
+  position: absolute;
+  top: calc(var(--t0) + (var(--t1) - var(--t0)) * var(--recuo));
+  left: 50%;
+  z-index: 3;
+  height: calc(var(--a0) + (var(--a1) - var(--a0)) * var(--recuo));
+  aspect-ratio: 765 / 712;
+  translate: -49.7% 0; /* eixo do rosto, não da foto, no centro da tela */
+}
+.figura img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.figura .lente {
+  opacity: var(--lente);
+}
+.rodape {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 5rem 1.25rem 2rem;
+  text-align: center;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 88%, transparent) 45%);
+}
+.sub {
+  max-width: 21rem;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+/* Fundo azul: o botão azul sumiria. */
+.palco[data-azul] .acoes a {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+@media (min-width: 1024px) {
+  .palco {
+    --fs: min(10.4vw, var(--h) * 0.125);
+    --lh: 0.92;
+    --t1: calc(var(--topo) + 2.95 * var(--lh) * var(--fs));
+  }
+  .rodape {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 clamp(2rem, 4vw, 4rem) 3rem;
+    text-align: left;
+    background: none;
+  }
+  .sub {
+    max-width: 19rem;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+}
+
+/* Celular baixo: rodapé compacto para não cobrir o rosto. */
+@media (max-width: 1023px) and (max-height: 720px) {
+  .rodape {
+    gap: 0.75rem;
+    padding-bottom: 1.25rem;
+  }
+  .sub {
+    max-width: 20rem;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secao {
+    height: auto;
+  }
+  .palco {
+    --lente: 1;
+    --recuo: 1;
+    position: relative;
+  }
+}

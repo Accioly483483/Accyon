@@ -1,0 +1,98 @@
+.secao {
+  height: 380svh; /* 100% de tela + 40% de rolagem por carta descartada */
+}
+.palco {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4svh;
+  padding: 5rem 1.25rem 0;
+}
+.titulo {
+  position: relative;
+  z-index: 1; /* a carta jogada passa por trás do título */
+  max-width: 40rem;
+  text-align: center;
+}
+.pilha {
+  /* cabe na altura: tela menos cabeçalho, título, respiros e os degraus da pilha */
+  --w: min(78vw, (90svh - 11rem) * 0.67, 27rem);
+  position: relative;
+  isolation: isolate; /* z-index das cartas fica contido aqui */
+  width: var(--w);
+  aspect-ratio: 3 / 4;
+  margin-bottom: calc(var(--w) * 0.15); /* degraus da pilha */
+  list-style: none;
+}
+.carta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #1d252e, #10151a 70%);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+.imagem,
+.desenho {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 864 / 950;
+}
+.desenho {
+  padding: 9%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.desenho .a {
+  stroke: var(--sinal);
+  stroke-width: 2.5;
+}
+.nome {
+  margin-block: auto;
+  padding-inline: 7%;
+  font-size: clamp(1.125rem, calc(var(--w) * 0.08), 2.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secao,
+  .palco {
+    height: auto;
+  }
+  .palco {
+    position: static;
+    padding-block: 4rem;
+  }
+  .pilha {
+    --w: 13rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+    width: 100%;
+    max-width: var(--maxw);
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .carta {
+    position: static;
+    aspect-ratio: 3 / 4;
+  }
+}

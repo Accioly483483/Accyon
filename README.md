@@ -14,6 +14,14 @@ cp .env.example .env.local   # e preencher as chaves do Supabase
 npm run dev
 ```
 
+## Home (desde 2026-12-28)
+
+- Hero: `components/HeroIris.tsx` (HERO-008). Parado, a pessoa cobre "você."; na rolagem ela recua, a lente acende e uma onda azul passa e some. Imagens em `public/hero/`.
+- Cartas: `components/CartasEspecialidades.tsx` (HERO-011 só com a pilha, sem anel). Imagens 864x950 em `public/cartas/`; "Processos comerciais" ainda usa desenho. Lista única em `content/especialidades.ts` (cartas e pop-up).
+- "Falar com especialista" (`components/EspecialistaButton.tsx`) abre o WhatsApp e não grava lead. O formulário que grava segue só em `/contato`.
+- `/solucoes`, `/faq` e `/contato` saíram do menu, mas continuam no ar e no sitemap.
+- Pendências: alinhar `/solucoes`, `/faq` e `llms.txt` às novas especialidades; sem uso no código: `Pipoca.tsx`, `OpenLeadModalButton.tsx`, vídeo `net-connect1`.
+
 ## Funil, etiquetas e campos (migration `0005`)
 
 - Etapas do Kanban em `accyon_etapas` (slug gravado em `accyon_leads.status`; tipo aberta/ganho/perdido alimenta conversão e valores). Criar, renomear, cor, tipo, mover e excluir pelo "⋯" de cada coluna e "+ Etapa". Excluir pede para onde vão as leads.

@@ -9,13 +9,13 @@ import { useEffect, useRef } from "react";
  * acende quando a linha chega nela. prefers-reduced-motion: tudo aceso, parado.
  */
 const ETAPAS = [
-  { n: "01", nome: "Identificar", desc: "Gaps" },
-  { n: "02", nome: "Organizar", desc: "Processos e fluxos" },
-  { n: "03", nome: "Conectar", desc: "Sistemas e dados" },
-  { n: "04", nome: "Automatizar", desc: "Tarefas repetitivas" },
-  { n: "05", nome: "Visualizar", desc: "Indicadores e dashboards" },
-  { n: "06", nome: "Acompanhar", desc: "Vendas e resultados" },
-  { n: "07", nome: "Clareza", desc: "Na sua operação", destaque: true },
+  { n: "01", nome: "Clareza" },
+  { n: "02", nome: "Comunicação" },
+  { n: "03", nome: "Identidade" },
+  { n: "04", nome: "Estratégia" },
+  { n: "05", nome: "Site" },
+  { n: "06", nome: "Vitrine completa" },
+  { n: "07", nome: "Ecossistema", destaque: true },
 ];
 
 const SEG = 1500; // ms por trecho entre etapas
@@ -39,7 +39,7 @@ const LAYOUTS: {
     className: "mx-auto hidden max-w-[800px] md:block",
     viewBox: "-90 0 900 235",
     pts: ETAPAS.map((_, i) => [i * 120, i % 2 ? 80 : 150]),
-    label: (i) => (i % 2 ? { x: 0, y: -62, anchor: "middle" } : { x: 0, y: 34, anchor: "middle" }),
+    label: (i) => (i % 2 ? { x: 0, y: -46, anchor: "middle" } : { x: 0, y: 34, anchor: "middle" }),
   },
   {
     key: "v",
@@ -103,7 +103,7 @@ function Zigzag({ layout }: { layout: (typeof LAYOUTS)[number] }) {
       viewBox={layout.viewBox}
       className={`infra-diagram h-auto w-full ${layout.className}`}
       role="img"
-      aria-label="Etapas da infraestrutura: identificar gaps, organizar processos, conectar sistemas, automatizar tarefas, visualizar indicadores, acompanhar resultados e clareza na sua operação."
+      aria-label={`Etapas da infraestrutura: ${ETAPAS.map((e) => e.nome).join(", ")}.`}
     >
       <path d={d} fill="none" stroke="var(--line-2)" strokeWidth="1.5" />
       <path
@@ -130,9 +130,6 @@ function Zigzag({ layout }: { layout: (typeof LAYOUTS)[number] }) {
             </text>
             <text x={l.x} y={l.y + 20} textAnchor={l.anchor} className="iz-nome">
               {e.nome}
-            </text>
-            <text x={l.x} y={l.y + 36} textAnchor={l.anchor} className="iz-desc">
-              {e.desc}
             </text>
           </g>
         );
