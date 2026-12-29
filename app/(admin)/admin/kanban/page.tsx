@@ -1,29 +1,36 @@
-import { AdminKanban } from "@/components/admin/AdminKanban";
+import { KanbanHub } from "@/components/admin/KanbanHub";
 import { requireAdmin } from "@/lib/require-admin";
+import { getConfig } from "@/lib/db-config";
 import { listLeads } from "@/lib/db-leads";
+import { etapaDe, valorDaLead } from "@/lib/lead-status";
 
 export const dynamic = "force-dynamic";
 
-export default async function KanbanPage() {
+export default async function KanbansPage() {
   await requireAdmin();
-  const { leads, error } = await listLeads();
+  const [{ leads, error }, { kanbans, etapas, campos }] = await Promise.all([listLeads(), getConfig()]);
+  const resumos = kanbans.map((k) => {
+    const cards = leads.filter((l) => etapaDe(etapas, l.status)?.kanban === k.slug);
+    return {
+      ...k,
+      cards: cards.length,
+      valor: cards.reduce((s, l) => s + valorDaLead(l, campos), 0),
+      etapas: etapas
+        .filter((e) => e.kanban === k.slug)
+        .map((e) => ({
+          slug: e.slug,
+          nome: e.nome,
+          cor: e.cor,
+          n: cards.filter((l) => etapaDe(etapas, l.status)?.slug === e.slug).length,
+        })),
+    };
+  });
 
-  return (
-    <>
-      <h1 className="text-[1.4rem] font-bold tracking-[-0.01em] text-[var(--ink)]">
-        Kanban
-      </h1>
-      <p className="mt-1 text-[0.85rem] text-[var(--ink-2)]">
-        Funil das leads. Arraste o card ou troque a etapa no seletor.
-      </p>
-
-      {error ? (
-        <p className="mt-8 rounded-[10px] bg-[var(--danger-bg)] px-4 py-3 text-[0.85rem] text-[var(--danger)]">
-          Não foi possível carregar as leads: {error.message}
-        </p>
-      ) : (
-        <AdminKanban leads={leads} />
-      )}
-    </>
+  return error ? (
+    <p className="rounded-[10px] bg-[var(--danger-bg)] px-4 py-3 text-[0.85rem] text-[var(--danger)]">
+      Não foi possível carregar os cards: {error.message}
+    </p>
+  ) : (
+    <KanbanHub kanbans={resumos} />
   );
 }

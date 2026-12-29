@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/require-admin";
 import {
   isTipoCampo,
+  KANBAN_SITE,
   temOpcoes,
   type Campo,
   type TipoEtapa,
@@ -33,7 +34,7 @@ async function proximaOrdem(tabela: string) {
   return (data?.[0]?.ordem ?? -1) + 1;
 }
 
-/* ---------------- Etapas ---------------- */
+/* ---------------- Kanbans ---------------- */
 
 const slugify = (s: string) =>
   s
@@ -43,8 +44,104 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_|_$/g, "") || "etapa";
 
+// Fora do Kanban do site o slug da etapa leva o do Kanban na frente. Assim nenhum
+// outro toma o slug "novo", com que as leads do site são gravadas.
+const baseEtapa = (kanban: string, nome: string) =>
+  kanban === KANBAN_SITE ? slugify(nome) : `${kanban}_${slugify(nome)}`;
+
+function livre(base: string, usados: Set<string>, sep: string) {
+  let slug = base;
+  for (let i = 2; usados.has(slug); i++) slug = `${base}${sep}${i}`;
+  usados.add(slug);
+  return slug;
+}
+
+const ETAPAS_BASICAS = [
+  { nome: "A fazer", cor: "#64748b", tipo: "aberta" },
+  { nome: "Em andamento", cor: "#3b82f6", tipo: "aberta" },
+  { nome: "Concluído", cor: "#22c55e", tipo: "ganho" },
+];
+
+/** Cria o Kanban com etapas básicas ou com cópia das etapas de `copiarDe`. */
+export async function createKanban(
+  nomeBruto: string,
+  copiarDe: string,
+): Promise<Res & { slug?: string }> {
+  await requireAdmin();
+  const nome = t(nomeBruto);
+  if (!nome) return { error: "Informe o nome do Kanban." };
+  const falha = "Não foi possível criar o Kanban.";
+
+  let modelo = ETAPAS_BASICAS;
+  if (copiarDe) {
+    const { data, error } = await supabaseAdmin
+      .from("accyon_etapas")
+      .select("nome, cor, tipo")
+      .eq("kanban", String(copiarDe))
+      .order("ordem");
+    if (error) return fim(error, "createKanban", falha);
+    if (!data.length) return { error: "O Kanban escolhido para copiar não tem etapas." };
+    modelo = data;
+  }
+
+  const { data: existentes, error: erroLer } = await supabaseAdmin.from("accyon_kanbans").select("slug");
+  if (erroLer) return fim(erroLer, "createKanban", falha);
+  const base = slugify(nome).replace(/_/g, "-");
+  const slug = livre(base, new Set(existentes.map((k) => k.slug)), "-");
+  const criar = await supabaseAdmin
+    .from("accyon_kanbans")
+    .insert({ slug, nome, ordem: await proximaOrdem("accyon_kanbans") });
+  if (criar.error) return fim(criar.error, "createKanban", falha);
+
+  const usados = new Set<string>();
+  const { error } = await supabaseAdmin.from("accyon_etapas").insert(
+    modelo.map((e, ordem) => ({
+      nome: e.nome,
+      cor: e.cor,
+      tipo: e.tipo,
+      ordem,
+      kanban: slug,
+      slug: livre(baseEtapa(slug, e.nome), usados, "_"),
+    })),
+  );
+  // Kanban sem etapa não serve: desfaz o que esta mesma chamada criou.
+  if (error) await supabaseAdmin.from("accyon_kanbans").delete().eq("slug", slug);
+  return { ...fim(error, "createKanban", falha), ...(error ? {} : { slug }) };
+}
+
+/** Muda só o nome; o endereço (slug) continua o mesmo. */
+export async function renameKanban(slug: string, nomeBruto: string): Promise<Res> {
+  await requireAdmin();
+  const nome = t(nomeBruto);
+  if (!nome) return { error: "Informe o nome do Kanban." };
+  const { error } = await supabaseAdmin.from("accyon_kanbans").update({ nome }).eq("slug", String(slug));
+  return fim(error, "renameKanban", "Não foi possível renomear o Kanban.");
+}
+
+/** Só exclui Kanban vazio. As etapas saem junto (on delete cascade). */
+export async function deleteKanban(slugBruto: string): Promise<Res> {
+  await requireAdmin();
+  const slug = String(slugBruto);
+  const falha = "Não foi possível excluir o Kanban.";
+  if (slug === KANBAN_SITE) return { error: "Este Kanban recebe as leads do site e não pode ser excluído." };
+  const etapas = await supabaseAdmin.from("accyon_etapas").select("slug").eq("kanban", slug);
+  if (etapas.error) return fim(etapas.error, "deleteKanban", falha);
+  const cards = await supabaseAdmin
+    .from("accyon_leads")
+    .select("id")
+    .in("status", etapas.data.map((e) => e.slug))
+    .limit(1);
+  if (cards.error) return fim(cards.error, "deleteKanban", falha);
+  if (cards.data.length) return { error: "O Kanban ainda tem cards. Mova todos antes de excluir." };
+  const { error } = await supabaseAdmin.from("accyon_kanbans").delete().eq("slug", slug);
+  return fim(error, "deleteKanban", falha);
+}
+
+/* ---------------- Etapas ---------------- */
+
 export async function saveEtapa(input: {
   slug?: string;
+  kanban?: string; // obrigatório ao criar
   nome: string;
   cor: string;
   tipo: string;
@@ -60,36 +157,41 @@ export async function saveEtapa(input: {
     return fim(error, "saveEtapa", "Não foi possível salvar a etapa.");
   }
   // Slug novo, único: "Pós-venda" vira "pos_venda", e "pos_venda_2" se já existir.
-  const base = slugify(nome);
+  const kanban = String(input.kanban ?? "");
+  const { data: dono } = await supabaseAdmin
+    .from("accyon_kanbans")
+    .select("slug")
+    .eq("slug", kanban)
+    .maybeSingle();
+  if (!dono) return { error: "Kanban inexistente." };
+  const base = baseEtapa(kanban, nome);
   const { data: iguais } = await supabaseAdmin
     .from("accyon_etapas")
     .select("slug")
     .like("slug", `${base}%`);
-  const usados = new Set((iguais ?? []).map((r) => r.slug));
-  let slug = base;
-  for (let i = 2; usados.has(slug); i++) slug = `${base}_${i}`;
+  const slug = livre(base, new Set((iguais ?? []).map((r) => r.slug)), "_");
   const { error } = await supabaseAdmin
     .from("accyon_etapas")
-    .insert({ slug, ...dados, ordem: await proximaOrdem("accyon_etapas") });
+    .insert({ slug, kanban, ...dados, ordem: await proximaOrdem("accyon_etapas") });
   return fim(error, "saveEtapa", "Não foi possível criar a etapa.");
 }
 
-/** Exclui a etapa e leva as leads dela para `destino`. */
+/** Exclui a etapa e leva as leads dela para `destino`, do mesmo Kanban. */
 export async function deleteEtapa(slug: string, destino: string): Promise<Res> {
   await requireAdmin();
   if (slug === destino) return { error: "Escolha outra etapa para as leads." };
-  const { data: etapas } = await supabaseAdmin.from("accyon_etapas").select("slug");
-  const slugs = (etapas ?? []).map((e) => e.slug);
-  if (!slugs.includes(slug) || !slugs.includes(destino)) return { error: "Etapa inválida." };
+  const { data: etapas } = await supabaseAdmin.from("accyon_etapas").select("slug, kanban");
+  const kanbanDe = (s: string) => etapas?.find((e) => e.slug === s)?.kanban;
+  if (!kanbanDe(slug) || kanbanDe(slug) !== kanbanDe(destino)) return { error: "Etapa inválida." };
   const mover = await supabaseAdmin.from("accyon_leads").update({ status: destino }).eq("status", slug);
   if (mover.error) return fim(mover.error, "deleteEtapa", "Não foi possível mover as leads.");
   const { error } = await supabaseAdmin.from("accyon_etapas").delete().eq("slug", slug);
   return fim(error, "deleteEtapa", "Não foi possível excluir a etapa.");
 }
 
-/* ---------------- Ordem (etapas, etiquetas, campos) ---------------- */
+/* ---------------- Ordem (kanbans, etapas, etiquetas, campos) ---------------- */
 
-const CHAVE = { accyon_etapas: "slug", accyon_etiquetas: "id", accyon_campos: "id" } as const;
+const CHAVE = { accyon_kanbans: "slug", accyon_etapas: "slug", accyon_etiquetas: "id", accyon_campos: "id" } as const;
 
 /** Grava a ordem na sequência recebida (chaves = slugs ou ids). */
 export async function reordenar(tabela: keyof typeof CHAVE, chaves: string[]): Promise<Res> {

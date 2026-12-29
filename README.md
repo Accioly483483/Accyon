@@ -22,6 +22,14 @@ npm run dev
 - `/solucoes`, `/faq` e `/contato` saíram do menu, mas continuam no ar e no sitemap.
 - Pendências: alinhar `/solucoes`, `/faq` e `llms.txt` às novas especialidades; sem uso no código: `Pipoca.tsx`, `OpenLeadModalButton.tsx`, vídeo `net-connect1`.
 
+## Kanbans (migration `0006`)
+
+- `/admin/kanban` é o hub (`KanbanHub.tsx`): criar (etapas básicas ou cópia de outro), renomear, reordenar e excluir. Cada quadro abre em `/admin/kanban/<slug>`; renomear não muda o slug.
+- A lead não guarda o Kanban: `accyon_leads.status` é o slug da etapa, único entre todos, e `accyon_etapas.kanban` diz de qual quadro ela é. Mudar de Kanban é mudar a etapa (ficha do card).
+- "Venda de sites - Accyon" (`KANBAN_SITE`, slug `venda-de-sites-accyon`) recebe as leads do site, as de status desconhecido e não pode ser excluído. Etapa de outro Kanban leva o slug dele na frente, para nunca ocupar `novo`.
+- `cadastro`: `completo` (formulário de lead) ou `simples` (só título; padrão dos novos). Só Kanban vazio pode ser excluído.
+- Etiquetas e campos valem para todos. O Dashboard mostra um Kanban por vez (`?k=<slug>`).
+
 ## Funil, etiquetas e campos (migration `0005`)
 
 - Etapas do Kanban em `accyon_etapas` (slug gravado em `accyon_leads.status`; tipo aberta/ganho/perdido alimenta conversão e valores). Criar, renomear, cor, tipo, mover e excluir pelo "⋯" de cada coluna e "+ Etapa". Excluir pede para onde vão as leads.

@@ -5,6 +5,16 @@
  */
 import type { Lead } from "./db-leads";
 
+/** Kanban que recebe as leads do site (status "novo"). Slug fixo, não pode ser excluído. */
+export const KANBAN_SITE = "venda-de-sites-accyon";
+
+export interface Kanban {
+  slug: string;
+  nome: string;
+  cadastro: "completo" | "simples"; // simples: o card só exige título
+  ordem: number;
+}
+
 export type TipoEtapa = "aberta" | "ganho" | "perdido";
 export interface Etapa {
   slug: string; // valor gravado em accyon_leads.status
@@ -12,6 +22,7 @@ export interface Etapa {
   cor: string;
   ordem: number;
   tipo: TipoEtapa;
+  kanban: string; // slug em accyon_kanbans
 }
 
 export interface Etiqueta {
@@ -48,6 +59,7 @@ export interface Campo {
 }
 
 export interface PainelConfig {
+  kanbans: Kanban[];
   etapas: Etapa[];
   etiquetas: Etiqueta[];
   campos: Campo[];
@@ -59,9 +71,10 @@ export const TIPOS_ETAPA: { value: TipoEtapa; label: string }[] = [
   { value: "perdido", label: "Perdido" },
 ];
 
-/** Etapa da lead; status desconhecido (legado ou etapa apagada) cai na primeira. */
+/** Etapa da lead, entre as de todos os Kanbans; status desconhecido (legado ou
+ *  etapa apagada) cai na primeira do Kanban do site. */
 export const etapaDe = (etapas: Etapa[], status: string): Etapa | undefined =>
-  etapas.find((e) => e.slug === status) ?? etapas[0];
+  etapas.find((e) => e.slug === status) ?? etapas.find((e) => e.kanban === KANBAN_SITE);
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 export const fmtBRL = (n: number) => brl.format(n);

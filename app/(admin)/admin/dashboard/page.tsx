@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import {
   etapaDe,
   fmtBRL,
+  KANBAN_SITE,
   respostaCurta,
   valorDaLead,
   type Campo,
@@ -78,17 +79,20 @@ function serie(leads: Lead[], dias: number) {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ p?: string }>;
+  searchParams: Promise<{ p?: string; k?: string }>;
 }) {
   await requireAdmin();
-  const { p = "30" } = await searchParams;
+  const { p = "30", k } = await searchParams;
   const periodo = PERIODOS.find((x) => x.v === p) ?? PERIODOS[1];
-  const [{ leads: todas, error }, config, bib] = await Promise.all([
+  const [{ leads: geral, error }, config, bib] = await Promise.all([
     listLeads(),
     getConfig(),
     supabaseAdmin.from("accyon_biblioteca").select("categoria"),
   ]);
-  const { etapas, etiquetas, campos } = config;
+  const { kanbans, etapas, etiquetas, campos } = config;
+  // Um Kanban por vez: somar funis diferentes distorceria conversão e valores.
+  const kanban = kanbans.find((x) => x.slug === k)?.slug ?? KANBAN_SITE;
+  const todas = geral.filter((l) => etapaDe(etapas, l.status)?.kanban === kanban);
 
   const desde = periodo.dias ? Date.now() - periodo.dias * DIA : 0;
   const leads = todas.filter((l) => new Date(l.created_at).getTime() >= desde);
@@ -99,7 +103,7 @@ export default async function DashboardPage({
   const temValor = campos.some((c) => c.tipo === "valor");
   const soma = (ls: Lead[]) => ls.reduce((s, l) => s + valorDaLead(l, campos), 0);
 
-  const funil = etapas.map((e) => {
+  const funil = etapas.filter((e) => e.kanban === kanban).map((e) => {
     const ls = leads.filter((l) => etapaDe(etapas, l.status)?.slug === e.slug);
     return { nome: e.nome, cor: e.cor, n: ls.length, valor: soma(ls) };
   });
@@ -119,14 +123,14 @@ export default async function DashboardPage({
         <div>
           <h1 className="text-[1.4rem] font-bold tracking-[-0.01em] text-[var(--ink)]">Dashboard</h1>
           <p className="mt-1 text-[0.85rem] text-[var(--ink-2)]">
-            Relatório geral das leads criadas no período.
+            Relatório do Kanban escolhido, com o que foi criado no período.
           </p>
         </div>
         <nav aria-label="Período" className="flex gap-1 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-1">
           {PERIODOS.map((x) => (
             <Link
               key={x.v}
-              href={`/admin/dashboard?p=${x.v}`}
+              href={`/admin/dashboard?p=${x.v}&k=${kanban}`}
               aria-current={x.v === periodo.v ? "page" : undefined}
               className={`rounded-[7px] px-3 py-1.5 text-[0.78rem] ${
                 x.v === periodo.v
@@ -139,6 +143,25 @@ export default async function DashboardPage({
           ))}
         </nav>
       </div>
+
+      {kanbans.length > 1 && (
+        <nav aria-label="Kanban" className="mt-4 flex flex-wrap gap-1.5">
+          {kanbans.map((x) => (
+            <Link
+              key={x.slug}
+              href={`/admin/dashboard?p=${periodo.v}&k=${x.slug}`}
+              aria-current={x.slug === kanban ? "page" : undefined}
+              className={`rounded-full border px-3 py-1.5 text-[0.78rem] ${
+                x.slug === kanban
+                  ? "border-[var(--sinal)] font-medium text-[var(--ink)]"
+                  : "border-[var(--line-2)] text-[var(--ink-2)] hover:text-[var(--ink)]"
+              }`}
+            >
+              {x.nome}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {error && (
         <p className="mt-6 rounded-[10px] bg-[var(--danger-bg)] px-4 py-3 text-[0.85rem] text-[var(--danger)]">

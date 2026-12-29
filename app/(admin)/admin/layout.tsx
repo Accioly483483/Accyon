@@ -44,7 +44,7 @@ export default async function AdminShell({
         <div className="min-w-0 flex-1 px-6 py-6">
           {configError && (
             <p className="mb-4 rounded-[10px] bg-[var(--danger-bg)] px-4 py-3 text-[0.85rem] text-[var(--danger)]">
-              Configuração do painel indisponível ({configError}). A migration 0005 já foi rodada no Supabase?
+              Configuração do painel indisponível ({configError}). As migrations até a 0006 já foram rodadas no Supabase?
             </p>
           )}
           <ConfigProvider value={config}>{children}</ConfigProvider>

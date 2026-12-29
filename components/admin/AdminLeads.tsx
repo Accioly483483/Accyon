@@ -25,8 +25,9 @@ import { etapaDe } from "@/lib/lead-status";
 import { useConfig } from "./ConfigProvider";
 import { EditorCampos, EditorEtiquetas } from "./LeadExtras";
 import { BriefingMarkdown } from "./BriefingMarkdown";
+import { EtapaOptions } from "./EtapaOptions";
 import { NovoLead } from "./NovoLead";
-import { updateLeadNotas } from "@/app/(admin)/admin/actions";
+import { updateLeadNotas, updateLeadStatus } from "@/app/(admin)/admin/actions";
 
 /** Rótulos das chaves de `respostas`; chave sem rótulo aparece crua. */
 const RESPOSTA_LABEL: Record<string, string> = {
@@ -110,11 +111,13 @@ export const fmtPhone = (d: string) => {
 type SortKey = "created_at" | "form_slug" | "nome" | "empresa";
 
 export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
-  const { etapas } = useConfig();
+  const { etapas, kanbans } = useConfig();
   const statusLabel = (s: string) => etapaDe(etapas, s)?.nome ?? s;
+  const kanbanDe = (s: string) => kanbans.find((k) => k.slug === etapaDe(etapas, s)?.kanban)?.nome ?? "";
   const [leads, setLeads] = useState(initial);
   const [q, setQ] = useState("");
   const [origem, setOrigem] = useState("");
+  const [kanban, setKanban] = useState("");
   const [utmS, setUtmS] = useState("");
   const [utmM, setUtmM] = useState("");
   const [utmC, setUtmC] = useState("");
@@ -144,6 +147,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
     const t = q.trim().toLowerCase();
     let r = leads.filter((l) => {
       if (origem && l.form_slug !== origem) return false;
+      if (kanban && etapaDe(etapas, l.status)?.kanban !== kanban) return false;
       if (utmS && !(l.utms?.utm_source ?? "").toLowerCase().includes(utmS.toLowerCase()))
         return false;
       if (utmM && !(l.utms?.utm_medium ?? "").toLowerCase().includes(utmM.toLowerCase()))
@@ -166,7 +170,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
       return sortDir === "asc" ? cmp : -cmp;
     });
     return r;
-  }, [leads, q, origem, utmS, utmM, utmC, sortKey, sortDir]);
+  }, [leads, etapas, q, origem, kanban, utmS, utmM, utmC, sortKey, sortDir]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const cur = Math.min(page, pages - 1);
@@ -183,6 +187,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
   function clear() {
     setQ("");
     setOrigem("");
+    setKanban("");
     setUtmS("");
     setUtmM("");
     setUtmC("");
@@ -198,6 +203,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
       "Empresa",
       "Origem",
       "Servicos",
+      "Kanban",
       "Status",
       "UTM Source",
       "UTM Medium",
@@ -221,6 +227,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
           l.empresa,
           l.form_slug,
           (l.servicos ?? []).join(" | "),
+          kanbanDe(l.status),
           statusLabel(l.status),
           l.utms?.utm_source ?? "",
           l.utms?.utm_medium ?? "",
@@ -297,6 +304,22 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
             </option>
           ))}
         </select>
+        {kanbans.length > 1 && (
+          <select
+            value={kanban}
+            onChange={(e) => {
+              setKanban(e.target.value);
+              setPage(0);
+            }}
+            aria-label="Filtrar por Kanban"
+            className={input}
+          >
+            <option value="">Todos os Kanbans</option>
+            {kanbans.map((k) => (
+              <option key={k.slug} value={k.slug}>{k.nome}</option>
+            ))}
+          </select>
+        )}
         <input
           value={utmS}
           onChange={(e) => setUtmS(e.target.value)}
@@ -350,6 +373,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
               <th className="px-3 py-2.5 font-medium">E-mail</th>
               <th className="px-3 py-2.5 font-medium">WhatsApp</th>
               <th className="px-3 py-2.5 font-medium">Serviços</th>
+              <th className="px-3 py-2.5 font-medium">Kanban</th>
               <th className="px-3 py-2.5 font-medium">Status</th>
               <th className="px-3 py-2.5" />
             </tr>
@@ -357,7 +381,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-10 text-center text-[var(--ink-2)]">
+                <td colSpan={10} className="px-3 py-10 text-center text-[var(--ink-2)]">
                   Nenhuma lead com esses filtros.
                 </td>
               </tr>
@@ -384,6 +408,7 @@ export function AdminLeads({ leads: initial }: { leads: Lead[] }) {
                 <td className="px-3 py-2.5 text-[var(--ink-2)]">
                   {(l.servicos ?? []).length}
                 </td>
+                <td className="px-3 py-2.5 text-[var(--ink-2)]">{kanbanDe(l.status)}</td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-[var(--ink-2)]">
                   {statusLabel(l.status)}
                 </td>
@@ -500,7 +525,11 @@ export function TechModal({
     };
   }, [onClose]);
 
-  const { etapas } = useConfig();
+  const { etapas, kanbans } = useConfig();
+  // Card simples não veio do site: esconde as seções de visita, que estariam vazias.
+  const simples =
+    lead.form_slug === "manual" &&
+    kanbans.find((k) => k.slug === etapaDe(etapas, lead.status)?.kanban)?.cadastro === "simples";
   const m = (lead.metadata ?? {}) as Record<string, string>;
   const utms = Object.entries(lead.utms ?? {});
   const briefing = String((lead.respostas ?? {})["Briefing"] ?? "").trim();
@@ -530,7 +559,7 @@ export function TechModal({
               {lead.nome}
             </p>
             <p className="text-[0.78rem] text-[var(--ink-2)]">
-              {lead.empresa} · {fmtDateTime(lead.created_at)}
+              {lead.empresa && `${lead.empresa} · `}{fmtDateTime(lead.created_at)}
             </p>
           </div>
           <button
@@ -545,19 +574,19 @@ export function TechModal({
         <Section icon={<User size={14} />} title="Contato">
           <Field label="Nome">{lead.nome}</Field>
           <Field label="WhatsApp">
-            <a
+            {lead.whatsapp && <a
               href={waHref(lead.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[var(--sinal)] hover:underline"
             >
               {fmtPhone(lead.whatsapp)}
-            </a>
+            </a>}
           </Field>
           <Field label="E-mail">
-            <a href={`mailto:${lead.email}`} className="break-all text-[var(--sinal)] hover:underline">
+            {lead.email && <a href={`mailto:${lead.email}`} className="break-all text-[var(--sinal)] hover:underline">
               {lead.email}
-            </a>
+            </a>}
           </Field>
           <Field label="Site">
             {site ? (
@@ -583,7 +612,7 @@ export function TechModal({
           </Field>
           <Field label="Empresa">{lead.empresa}</Field>
           <Field label="Origem">{lead.form_slug}</Field>
-          <Field label="Status">{etapaDe(etapas, lead.status)?.nome ?? lead.status}</Field>
+          <MoverEtapa lead={lead} onSaved={onSaved} />
         </Section>
         <Section icon={<Tags size={14} />} title="Etiquetas">
           <EditorEtiquetas lead={lead} onSaved={onSaved} />
@@ -591,13 +620,13 @@ export function TechModal({
         <Section icon={<SlidersHorizontal size={14} />} title="Campos">
           <EditorCampos lead={lead} onSaved={onSaved} />
         </Section>
-        <Section icon={<ClipboardList size={14} />} title="Serviços de interesse">
+        {!simples && <Section icon={<ClipboardList size={14} />} title="Serviços de interesse">
           <ul className="list-inside list-disc text-[var(--ink)]">
             {(lead.servicos ?? []).map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
-        </Section>
+        </Section>}
         <Notas lead={lead} onSaved={onSaved} />
         {briefing && (
           <Section icon={<FileText size={14} />} title="Briefing">
@@ -625,6 +654,7 @@ export function TechModal({
             </p>
           </Section>
         ))}
+        {!simples && <>
         <Section icon={<MapPin size={14} />} title="Geolocalização">
           <p className="text-[var(--ink)]">{m.location || "—"}</p>
           <p className="text-[0.75rem] text-[var(--ink-3)]">IP {m.ip || "—"}</p>
@@ -654,8 +684,45 @@ export function TechModal({
             ))
           )}
         </Section>
+        </>}
       </div>
     </div>
+  );
+}
+
+/** Troca a etapa pela ficha, inclusive para uma etapa de outro Kanban. */
+function MoverEtapa({ lead, onSaved }: { lead: Lead; onSaved?: (patch: LeadPatch) => void }) {
+  const { etapas } = useConfig();
+  const [atual, setAtual] = useState(etapaDe(etapas, lead.status)?.slug ?? "");
+  const [erro, setErro] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function mudar(status: string) {
+    const antes = atual;
+    setErro("");
+    setAtual(status);
+    startTransition(async () => {
+      const res = await updateLeadStatus(lead.id, status);
+      if (res.error) {
+        setAtual(antes);
+        setErro(res.error);
+      } else onSaved?.({ id: lead.id, status });
+    });
+  }
+
+  return (
+    <Field label="Etapa">
+      <select
+        value={atual}
+        onChange={(e) => mudar(e.target.value)}
+        disabled={pending}
+        aria-label="Kanban e etapa"
+        className="w-full rounded-[6px] border border-[var(--line-2)] bg-[var(--surface)] px-2 py-1 text-[0.82rem] text-[var(--ink)] outline-none focus:border-[var(--sinal)]"
+      >
+        <EtapaOptions />
+      </select>
+      {erro && <span role="alert" className="text-[0.75rem] text-[var(--danger)]">{erro}</span>}
+    </Field>
   );
 }
 

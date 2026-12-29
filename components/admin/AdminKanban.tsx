@@ -10,11 +10,13 @@ import {
   valorDaLead,
   TIPOS_ETAPA,
   type Etapa,
+  type Kanban,
 } from "@/lib/lead-status";
 import { updateLeadStatus } from "@/app/(admin)/admin/actions";
 import { deleteEtapa, reordenar, saveEtapa } from "@/app/(admin)/admin/config-actions";
 import { TechModal, fmtPhone } from "./AdminLeads";
 import { NovoLead } from "./NovoLead";
+import { EtapaOptions } from "./EtapaOptions";
 import { useConfig } from "./ConfigProvider";
 import { ResumoCard } from "./LeadExtras";
 
@@ -25,10 +27,16 @@ const semAcento = (s: string) =>
 const input =
   "rounded-[8px] border border-[var(--line-2)] bg-[var(--surface)] px-3 py-2 text-[0.82rem] text-[var(--ink)] outline-none focus:border-[var(--sinal)]";
 
-export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
-  const { etapas, etiquetas, campos } = useConfig();
+export function AdminKanban({ kanban, leads: initial }: { kanban: Kanban; leads: Lead[] }) {
+  const { etapas: todas, etiquetas, campos } = useConfig();
+  const etapas = useMemo(() => todas.filter((e) => e.kanban === kanban.slug), [todas, kanban.slug]);
   const temValor = campos.some((c) => c.tipo === "valor");
-  const [leads, setLeads] = useState(initial);
+  const [cards, setLeads] = useState(initial);
+  // Card levado para outro Kanban pela ficha sai deste quadro.
+  const leads = useMemo(
+    () => cards.filter((l) => etapaDe(todas, l.status)?.kanban === kanban.slug),
+    [cards, todas, kanban.slug],
+  );
   const [q, setQ] = useState("");
   const [nicho, setNicho] = useState("");
   const [cidade, setCidade] = useState("");
@@ -47,7 +55,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
       (!cidade || respostaCurta(l, "Cidade") === cidade) &&
       (!tag || (l.etiquetas ?? []).includes(tag)),
   );
-  const colunaDe = (l: Lead) => etapaDe(etapas, l.status)?.slug;
+  const colunaDe = (l: Lead) => etapaDe(todas, l.status)?.slug;
   const [detail, setDetail] = useState<Lead | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [editando, setEditando] = useState<string | null>(null); // slug ou "nova"
@@ -105,18 +113,18 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
             className={`${input} w-56 pl-8`}
           />
         </div>
-        <select value={nicho} onChange={(e) => setNicho(e.target.value)} aria-label="Filtrar por nicho" className={input}>
+        {nichos.length > 0 && <select value={nicho} onChange={(e) => setNicho(e.target.value)} aria-label="Filtrar por nicho" className={input}>
           <option value="">Todos os nichos</option>
           {nichos.map((n) => (
             <option key={n} value={n}>{n}</option>
           ))}
-        </select>
-        <select value={cidade} onChange={(e) => setCidade(e.target.value)} aria-label="Filtrar por cidade" className={input}>
+        </select>}
+        {cidades.length > 0 && <select value={cidade} onChange={(e) => setCidade(e.target.value)} aria-label="Filtrar por cidade" className={input}>
           <option value="">Todas as cidades</option>
           {cidades.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
-        </select>
+        </select>}
         {etiquetas.length > 0 && (
           <select value={tag} onChange={(e) => setTag(e.target.value)} aria-label="Filtrar por etiqueta" className={input}>
             <option value="">Todas as etiquetas</option>
@@ -142,7 +150,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
           {visiveis.length} de {leads.length}
         </span>
         <div className="ml-auto">
-          <NovoLead onCreated={(l) => setLeads((ls) => [l, ...ls])} />
+          <NovoLead kanban={kanban} onCreated={(l) => setLeads((ls) => [l, ...ls])} />
         </div>
       </div>
 
@@ -228,7 +236,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
                         {l.empresa}
                       </p>
                       <p className="mt-1 text-[0.72rem] text-[var(--ink-3)]">
-                        {fmtPhone(l.whatsapp)} ·{" "}
+                        {l.whatsapp && `${fmtPhone(l.whatsapp)} · `}
                         {new Date(l.created_at).toLocaleDateString("pt-BR")}
                       </p>
                       <ResumoCard lead={l} />
@@ -239,11 +247,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
                       aria-label={`Etapa de ${l.nome}`}
                       className="mt-2 w-full rounded-[6px] border border-[var(--line-2)] bg-[var(--surface)] px-2 py-1 text-[0.75rem] text-[var(--ink-2)] outline-none focus:border-[var(--sinal)]"
                     >
-                      {etapas.map((s) => (
-                        <option key={s.slug} value={s.slug}>
-                          {s.nome}
-                        </option>
-                      ))}
+                      <EtapaOptions kanban={kanban.slug} />
                     </select>
                   </article>
                 ))}
@@ -256,7 +260,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
           {editando === "nova" ? (
             <div className="rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5">
               <p className="text-[0.78rem] font-semibold uppercase tracking-wide text-[var(--ink-2)]">Nova etapa</p>
-              <EtapaForm onFechar={() => setEditando(null)} />
+              <EtapaForm kanban={kanban.slug} onFechar={() => setEditando(null)} />
             </div>
           ) : (
             <button
@@ -282,6 +286,7 @@ export function AdminKanban({ leads: initial }: { leads: Lead[] }) {
 
 /** Cria (sem `etapa`) ou edita uma etapa: nome, cor, tipo, posição e exclusão. */
 function EtapaForm({
+  kanban,
   etapa,
   outras = [],
   qtdLeads = 0,
@@ -291,6 +296,7 @@ function EtapaForm({
   onFechar,
   onExcluida,
 }: {
+  kanban?: string;
   etapa?: Etapa;
   outras?: Etapa[];
   qtdLeads?: number;
@@ -316,7 +322,7 @@ function EtapaForm({
     e.preventDefault();
     setErro("");
     start(async () => {
-      const r = await saveEtapa({ slug: etapa?.slug, nome, cor, tipo });
+      const r = await saveEtapa({ slug: etapa?.slug, kanban, nome, cor, tipo });
       if (r.error) setErro(r.error);
       else onFechar();
     });
@@ -365,7 +371,7 @@ function EtapaForm({
         <div className="space-y-1.5 rounded-[8px] bg-[var(--danger-bg)] p-2 text-[0.75rem] text-[var(--ink)]">
           {qtdLeads > 0 ? (
             <label className="block">
-              {qtdLeads} lead{qtdLeads > 1 ? "s vão" : " vai"} para:
+              {qtdLeads} card{qtdLeads > 1 ? "s vão" : " vai"} para:
               <select value={destino} onChange={(e) => setDestino(e.target.value)} className={`${campo} mt-1`}>
                 {outras.map((o) => (
                   <option key={o.slug} value={o.slug}>{o.nome}</option>
